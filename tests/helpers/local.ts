@@ -43,6 +43,7 @@ export async function resetData() {
     delete from public.audit_logs; delete from public.terms_acceptances; delete from public.terms_versions;
     delete from public.user_roles; delete from public.profiles; delete from public.users;
     delete from public.employee_roster; delete from public.allowed_domains; delete from public.departments;
+    delete from private.platform_logs; delete from private.platform_admins;
     delete from public.branches; delete from public.companies; delete from public.organizations;
     commit;`);
   await sql(readFileSync("supabase/seed.sql", "utf8"));

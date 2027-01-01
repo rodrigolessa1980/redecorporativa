@@ -10,6 +10,7 @@ Conectar pessoas. Compartilhar conhecimento. Valorizar conquistas.
 | [Plano](docs/plano.md) | Fases, rotas, componentes, dependências e decisões que faltam |
 | [Arquitetura](docs/arquitetura.md) | Modelo relacional, segurança, matriz de permissões e RPCs |
 | [Operação](docs/operacao.md) | Publicação, primeiro administrador, desligamento, backup e homologação |
+| [Plataforma](docs/arquitetura.md#plataforma) | Cadastro e gestão de clientes por quem vende o produto |
 | [Relatório da Fase 1](docs/fase-1.md) | O que foi entregue, o que foi testado e as limitações |
 | [Relatório da Fase 2](docs/fase-2.md) | Primeira parte: pessoas, feed e comunidades |
 
@@ -25,7 +26,7 @@ npm run db:demo             # opcional: pessoas e publicações fictícias; APAG
 npm run dev
 ```
 
-Abra http://127.0.0.1:3000 e entre com `helena.prado@aurora.example` (administradora) ou `caio.nunes@vertice.example` (colaborador). Os códigos chegam na caixa local, em http://127.0.0.1:54324.
+Abra http://127.0.0.1:3000 e entre com `helena.prado@aurora.example` (administradora), `caio.nunes@vertice.example` (colaborador) ou `lia.fontes@plataforma.example` (dona da plataforma). Os códigos chegam na caixa local, em http://127.0.0.1:54324.
 
 ## Verificar
 

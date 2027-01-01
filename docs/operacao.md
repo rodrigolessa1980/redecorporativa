@@ -21,19 +21,23 @@ Não use `--include-seed` fora do ambiente local.
 5. **Multi-factor**: TOTP ligado para cadastro e verificação.
 6. **Rate limits**: a aplicação chama o Auth a partir do servidor, então todos os acessos chegam com o mesmo IP. Ajuste os limites ou adote o [encaminhamento de IP](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding) antes do piloto.
 
-## Criar a organização e o primeiro administrador
+## Autorizar o primeiro dono da plataforma
 
-No SQL Editor, uma única vez, com os textos já revisados pelo jurídico:
+Uma única vez por ambiente, no SQL Editor. Aceita e-mail de qualquer domínio:
 
 ```sql
-select private.bootstrap_organization(
-  'Nome do grupo', 'nome-do-grupo', 'Nome da primeira empresa', 'empresa.com.br',
-  'admin@empresa.com.br', 'Nome do administrador',
-  'Texto dos termos de utilização', 'Texto da política de privacidade'
-);
+select private.authorize_platform_admin('dono@exemplo.com', 'Nome da pessoa');
 ```
 
-O papel de administrador é entregue quando essa pessoa entra pela primeira vez. Ela deve configurar a verificação em duas etapas e, em seguida, dar o papel a uma segunda pessoa: se a única administradora perder o aplicativo autenticador, só quem opera o banco consegue removê-lo, em **Authentication > Users**.
+Essa pessoa entra em `/entrar`, configura a verificação em duas etapas e chega a `/plataforma`. Em seguida deve autorizar uma segunda pessoa em **Equipe**: se a única dona perder o aplicativo autenticador, só quem opera o banco consegue removê-lo, em **Authentication > Users**.
+
+## Cadastrar um cliente
+
+1. Em **Termos padrão**, substitua a minuta pelos textos revisados pelo jurídico.
+2. Em **Clientes > Cadastrar cliente**, informe nome, domínio e primeiro administrador.
+3. Copie o convite e envie. O sistema não manda convites sozinho.
+
+O papel de administrador é entregue quando essa pessoa entra pela primeira vez. Ela também deve dar o papel a uma segunda pessoa: a plataforma não consegue nomear administradores depois do primeiro acesso.
 
 ## Publicar a aplicação
 

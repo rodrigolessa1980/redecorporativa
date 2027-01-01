@@ -49,7 +49,7 @@ flowchart LR
 
 | Camada | Regra |
 | --- | --- |
-| Cadastro | O hook `private.before_user_created` recusa domínio externo, subdomínio não cadastrado, sufixo parecido e apelidos com `+` |
+| Cadastro | O hook `private.before_user_created` aceita donos da plataforma e domínios ativos, e recusa domínio externo, subdomínio não cadastrado, sufixo parecido e apelidos com `+` |
 | Sessão | O token fica em cookie `HttpOnly`. A sessão precisa ter nascido de um código: contas abertas por senha são negadas, o que impede pré-cadastrar o e-mail de um colega |
 | Leitura | RLS em todas as tabelas, negando por padrão. `anon` não lê nada |
 | Escrita | Nenhuma tabela aceita escrita direta; fotos entram só na pasta da própria pessoa. Só RPCs, que validam vínculo, permissão, escopo, estado e registram auditoria na mesma transação |
@@ -108,7 +108,19 @@ Cada papel pode valer para toda a organização ou para uma empresa.
 | `terms.manage`, `audit.read` | | | | ● |
 | `content.moderate` analisar denúncias | | | ● | ● |
 
-Quem modera alcança só o escopo do papel, não vê casos em que é parte e precisa da segunda etapa para decidir. Criar uma nova organização não é permissão de ninguém na aplicação: é tarefa de quem opera o banco.
+Quem modera alcança só o escopo do papel, não vê casos em que é parte e precisa da segunda etapa para decidir. Criar uma nova organização não é permissão de nenhum papel do cliente: é tarefa da plataforma.
+
+## Plataforma
+
+Acima das organizações existe a área `/plataforma`, de quem vende o produto. Ela cadastra, renomeia, suspende e reativa clientes.
+
+- **Dono da plataforma não é membro de cliente.** O papel vive em `private.platform_admins`, fora de `user_roles`. Ele não passa por `current_member`, então nenhuma policy ou função de conteúdo o aceita. As funções `platform_*` devolvem cadastro, domínios, primeiro administrador e contagens.
+- **A mesma pessoa pode ter os dois papéis.** Se o dono também for colaborador de um cliente, vê só a rede dele, pelas regras de colaborador.
+- **Não há tela para assumir a plataforma.** O primeiro dono é autorizado no banco, por `private.authorize_platform_admin`. Os seguintes, por um dono, na tela Equipe. Ninguém retira o próprio acesso, então sempre resta um.
+- **Segunda etapa em tudo**, inclusive na leitura.
+- **Sem porta dos fundos.** O primeiro administrador de um cliente só pode ser corrigido enquanto não entrou. Depois disso, a plataforma não nomeia ninguém dentro do cliente.
+- **Suspensão imediata.** `access_state` relê a situação da organização em toda consulta. Nada é apagado.
+- **Dois registros.** `private.platform_logs` guarda quem da plataforma fez o quê. A auditoria do cliente mostra a mesma ação como "equipe FLOW Connect", com o motivo.
 
 ## RPCs
 
@@ -120,6 +132,7 @@ Quem modera alcança só o escopo do papel, não vê casos em que é parte e pre
 | Comunidades | `list_communities`, `get_community`, `save_community`, `set_community_cover`, `join_community`, `leave_community`, `set_community_role`, `archive_community` |
 | Moderação | `moderation_queue`, `decide_report` |
 | Administração | `admin_save_organization`, `admin_save_company`, `admin_save_branch`, `admin_save_department`, `configure_domain`, `admin_save_roster`, `admin_import_roster`, `admin_set_roster_status`, `admin_set_membership`, `admin_approve_membership`, `assign_role`, `revoke_role`, `save_role`, `publish_terms`, `admin_metrics` |
-| Só no banco | `private.bootstrap_organization` |
+| Plataforma | `platform_clients`, `platform_client`, `platform_create_client`, `platform_rename_client`, `platform_set_client_status`, `platform_fix_first_access`, `platform_team`, `platform_save_admin`, `platform_terms`, `platform_save_terms` |
+| Só no banco | `private.authorize_platform_admin`, `private.bootstrap_organization` |
 
 Erros de regra chegam com código `P0001` e uma chave estável, como `FORBIDDEN` ou `LAST_ADMIN`. A tradução fica em `lib/errors.ts`. As telas usam Server Actions; rotas `/api` entram quando houver um cliente que precise delas.

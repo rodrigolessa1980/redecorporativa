@@ -13,6 +13,8 @@ begin
   v_boreal := private.bootstrap_organization('Grupo Boreal', 'grupo-boreal', 'Boreal Energia',
     'boreal.example', 'otavio.reis@boreal.example', 'Otávio Reis', v_terms, v_privacy);
 
+  perform private.authorize_platform_admin('lia.fontes@plataforma.example', 'Lia Fontes');
+
   select id into v_alimentos from public.companies where org_id = v_aurora;
   select id into v_boreal_co from public.companies where org_id = v_boreal;
   insert into public.companies (org_id, name) values (v_aurora, 'Vértice Logística') returning id into v_logistica;

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Bookmark, Building2, FileText, Flag, Gauge, Globe2, History, House, Landmark, LayoutGrid, LogOut, Lock, MapPin, Menu, Network, Plus, Settings2, ShieldCheck,
+  Bookmark, BriefcaseBusiness, Building2, FileText, Flag, Gauge, Globe2, History, House, Landmark, LayoutGrid, LogOut, Lock, MapPin, Menu, Network, Plus, Settings2, ShieldCheck,
   UserCheck, UserRound, Users, UsersRound, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -39,9 +39,9 @@ const ADMIN: Item[] = [
   { href: "/admin/auditoria", label: "Auditoria", Icon: History, needs: ["audit.read"] },
 ];
 
-type Props = { me: string; permissions: string[]; signOut: () => Promise<void> };
+type Props = { me: string; platform?: boolean; permissions: string[]; signOut: () => Promise<void> };
 
-function Links({ me, permissions, signOut }: Props) {
+function Links({ me, platform, permissions, signOut }: Props) {
   const path = usePathname();
   const admin = ADMIN.filter((i) => i.needs?.some((p) => permissions.includes(p)));
   const link = ({ href, label, Icon }: Item) => (
@@ -62,6 +62,12 @@ function Links({ me, permissions, signOut }: Props) {
         <>
           <p className={heading}>Administração</p>
           <ul className="grid gap-0.5">{admin.map(link)}</ul>
+        </>
+      )}
+      {platform && (
+        <>
+          <p className={heading}>Plataforma</p>
+          <ul className="grid gap-0.5">{link({ href: "/plataforma", label: "Clientes", Icon: BriefcaseBusiness })}</ul>
         </>
       )}
       <form action={signOut} className="mt-auto pt-6">

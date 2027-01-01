@@ -6,7 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 export type AccessState =
   | "none" | "unconfirmed" | "unregistered" | "pending" | "suspended" | "terminated" | "blocked" | "terms" | "active";
 
-export type Access = { state: AccessState; email?: string; profile_completed?: boolean; request_sent?: boolean };
+export type Access = {
+  state: AccessState; email?: string; profile_completed?: boolean; request_sent?: boolean;
+  /** Dono da plataforma: administra clientes, sem ser membro de nenhum por isso. */
+  platform?: boolean; aal?: "aal1" | "aal2";
+};
 
 export type PermissionKey =
   | "org.manage" | "structure.manage" | "domains.manage" | "members.read" | "members.manage"
@@ -40,7 +44,7 @@ export function stepFor(access: Access): string {
     case "active":
       return access.profile_completed ? "/inicio" : "/cadastro/perfil";
     default:
-      return "/pendente";
+      return access.platform ? "/plataforma" : "/pendente";
   }
 }
 
@@ -61,6 +65,19 @@ export const requireMember = cache(async (): Promise<SessionContext> => {
   if (!data) redirect("/entrar");
   return data as SessionContext;
 });
+
+/** Área da plataforma. Toda ela exige a segunda etapa; o banco confere de novo em cada função. */
+export const requirePlatform = cache(async (): Promise<Access> => {
+  const access = await getAccess();
+  if (!access.platform) redirect(stepFor(access));
+  if (access.aal !== "aal2") redirect("/plataforma/verificar");
+  return access;
+});
+
+/** Quem pode configurar a segunda etapa: colaborador ativo ou dono da plataforma. */
+export async function requireAccount(): Promise<void> {
+  if (!(await getAccess()).platform) await requireMember();
+}
 
 export async function requirePermission(...keys: PermissionKey[]): Promise<SessionContext> {
   const context = await requireMember();

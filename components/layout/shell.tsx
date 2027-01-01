@@ -1,10 +1,11 @@
 import { signOut } from "@/app/(auth)/actions";
-import { requireMember } from "@/lib/auth/session";
+import { getAccess, requireMember } from "@/lib/auth/session";
 import { MobileBar, Sidebar, TabBar } from "./nav";
 
 export async function Shell({ children }: { children: React.ReactNode }) {
   const me = await requireMember();
-  const nav = { me: me.user_id, permissions: Object.keys(me.permissions), signOut };
+  const { platform } = await getAccess();
+  const nav = { me: me.user_id, platform, permissions: Object.keys(me.permissions), signOut };
   return (
     <div className="lg:flex">
       <Sidebar {...nav} />
