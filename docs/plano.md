@@ -5,7 +5,7 @@
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
 | 1. Fundação segura | Estrutura organizacional, autenticação, vínculo, papéis, RLS, termos, desligamento | Em revisão |
-| 2. MVP dos quatro pilares | Perfil, diretório, habilidades, comunidades, feed, eventos simples, dúvidas, base de conhecimento, conquistas, RH básico, notificações, moderação, PWA, Conexões Sociais | Próxima |
+| 2. MVP dos quatro pilares | Perfil, diretório, habilidades, comunidades, feed, eventos simples, dúvidas, base de conhecimento, conquistas, RH básico, notificações, moderação, PWA, Conexões Sociais | Em andamento: passos 1 e 2 prontos, comunidades prontas |
 | 3. Piloto de 90 dias | Grupo voluntário, medição e decisão de continuar | Só após homologar a Fase 2 |
 | 4. Expansão | Galeria completa, ideias e eventos avançados, enquetes, treinamentos | Backlog |
 | 5. Comunicação | Chat, push, e-mail, integrações adicionais | Backlog |
@@ -40,8 +40,20 @@ O escopo inicial é **Instagram e LinkedIn**. Strava, YouTube e GitHub ficam par
 
 As demais rotas da seção 39 entram com os respectivos módulos.
 
+## Rotas da Fase 2, primeira parte
+
+| Área | Rotas |
+| --- | --- |
+| Feed | `/inicio`, `/pessoal`, `/profissional`, `/publicar`, `/publicacao/:id`, `/salvos` |
+| Pessoas | `/pessoas`, `/perfil/:id`, `/configuracoes/perfil`, `/configuracoes/privacidade` |
+| Comunidades | `/comunidades`, `/comunidades/:id` |
+| Moderação | `/admin/denuncias` |
+| Arquivos | `/midia/:bucket/...`, com a sessão de quem pede |
+
 ## Componentes
 
+- `components/feed`, `components/profile`, `components/communities`: módulos da Fase 2.
+- `lib/social`: tipos, rótulos, leitura e tratamento de fotos.
 - `components/brand`: marca e ilustração.
 - `components/ui`: botão, campo, formulário, janela, lista, avisos e tema.
 - `components/layout`: menu lateral, menu do celular e estrutura da página.
@@ -62,7 +74,7 @@ As demais rotas da seção 39 entram com os respectivos módulos.
 | Colaboradores sem e-mail | A entrada usa código por e-mail | Precisam de um e-mail individual em domínio autorizado |
 | Textos dos termos e da privacidade | Exigem revisão jurídica e LGPD | Minuta marcada como tal |
 | Política de retenção | Não inventamos prazos legais | Nada é apagado automaticamente |
-| Responsáveis pela moderação | Necessários antes do primeiro conteúdo | Papel criado, ainda sem permissões |
+| Responsáveis pela moderação | Necessários antes do primeiro conteúdo real | Papel e fila prontos, sem pessoas definidas |
 | Permissões finais por empresa | Define o alcance de cada RH | Papéis padrão e personalizados por empresa |
 | Hospedagem da aplicação | Necessária para homologação | Não definida |
 | Grupo piloto, orçamento e prazo | Necessários para a Fase 3 | Não definidos |

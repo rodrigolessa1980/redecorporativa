@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     // Estilos em atributo (larguras de barras, por exemplo) exigem unsafe-inline só para CSS.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // blob: é a prévia da foto escolhida, que ainda está no aparelho.
+    "img-src 'self' data: blob:",
     "font-src 'self'",
     `connect-src 'self'${dev ? " ws:" : ""}`,
     "object-src 'none'",

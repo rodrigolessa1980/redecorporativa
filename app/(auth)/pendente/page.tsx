@@ -25,7 +25,7 @@ export default async function Page() {
       {access.state === "pending" && (
         <div className="mb-6 grid gap-6">
           {access.request_sent
-            ? <p className="rounded-2xl bg-mint px-5 py-4">Seus dados já foram enviados. Assim que o vínculo for confirmado, você entra por aqui.</p>
+            ? <p className="rounded-2xl bg-tint px-5 py-4">Seus dados já foram enviados. Assim que o vínculo for confirmado, você entra por aqui.</p>
             : (
               <ActionForm action={requestMembership}>
                 <Field label="Nome completo" name="full_name" autoComplete="name" maxLength={160} />

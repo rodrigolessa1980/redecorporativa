@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  Building2, FileText, Gauge, Globe2, History, House, Landmark, LayoutGrid, LogOut, MapPin, Menu, Network, ShieldCheck,
-  UserCheck, UserRound, Users, X,
+  Bookmark, Building2, FileText, Flag, Gauge, Globe2, History, House, Landmark, LayoutGrid, LogOut, Lock, MapPin, Menu, Network, Plus, Settings2, ShieldCheck,
+  UserCheck, UserRound, Users, UsersRound, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,15 +12,23 @@ import type { PermissionKey } from "@/lib/auth/session";
 
 type Item = { href: string; label: string; Icon: typeof House; needs?: PermissionKey[] };
 
-const MAIN: Item[] = [
+const main = (me: string): Item[] => [
   { href: "/inicio", label: "Início", Icon: House },
-  { href: "/configuracoes/perfil", label: "Meu perfil", Icon: UserRound },
+  { href: `/perfil/${me}`, label: "Meu perfil", Icon: UserRound },
+  { href: "/pessoas", label: "Encontrar pessoas", Icon: Users },
+  { href: "/comunidades", label: "Comunidades", Icon: UsersRound },
+  { href: "/salvos", label: "Salvos", Icon: Bookmark },
+];
+const SETTINGS: Item[] = [
+  { href: "/configuracoes/perfil", label: "Editar perfil", Icon: Settings2 },
+  { href: "/configuracoes/privacidade", label: "Privacidade", Icon: Lock },
   { href: "/configuracoes/seguranca", label: "Segurança", Icon: ShieldCheck },
 ];
 const ADMIN: Item[] = [
   { href: "/admin", label: "Visão geral", Icon: Gauge, needs: ["metrics.read"] },
   { href: "/admin/colaboradores", label: "Colaboradores", Icon: Users, needs: ["members.read"] },
   { href: "/admin/usuarios", label: "Contas", Icon: UserCheck, needs: ["members.read"] },
+  { href: "/admin/denuncias", label: "Denúncias", Icon: Flag, needs: ["content.moderate"] },
   { href: "/admin/permissoes", label: "Papéis e permissões", Icon: Network, needs: ["roles.assign", "roles.manage"] },
   { href: "/admin/organizacoes", label: "Organização", Icon: Landmark, needs: ["org.manage"] },
   { href: "/admin/empresas", label: "Empresas", Icon: Building2, needs: ["structure.manage"] },
@@ -31,25 +39,28 @@ const ADMIN: Item[] = [
   { href: "/admin/auditoria", label: "Auditoria", Icon: History, needs: ["audit.read"] },
 ];
 
-type Props = { permissions: string[]; signOut: () => Promise<void> };
+type Props = { me: string; permissions: string[]; signOut: () => Promise<void> };
 
-function Links({ permissions, signOut }: Props) {
+function Links({ me, permissions, signOut }: Props) {
   const path = usePathname();
   const admin = ADMIN.filter((i) => i.needs?.some((p) => permissions.includes(p)));
   const link = ({ href, label, Icon }: Item) => (
     <li key={href}>
       <Link href={href} aria-current={path === href ? "page" : undefined}
-        className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium text-soft hover:bg-sunken hover:text-ink aria-[current=page]:bg-mint aria-[current=page]:font-semibold aria-[current=page]:text-ink">
+        className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium text-soft hover:bg-sunken hover:text-ink aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-ink">
         <Icon className="size-5 shrink-0" aria-hidden="true" />{label}
       </Link>
     </li>
   );
+  const heading = "mt-6 mb-2 px-3 text-sm font-semibold text-soft";
   return (
     <>
-      <ul className="grid gap-0.5">{MAIN.map(link)}</ul>
+      <ul className="grid gap-0.5">{main(me).map(link)}</ul>
+      <p className={heading}>Configurações</p>
+      <ul className="grid gap-0.5">{SETTINGS.map(link)}</ul>
       {admin.length > 0 && (
         <>
-          <p className="mt-6 mb-2 px-3 text-sm font-semibold text-soft">Administração</p>
+          <p className={heading}>Administração</p>
           <ul className="grid gap-0.5">{admin.map(link)}</ul>
         </>
       )}
@@ -89,5 +100,29 @@ export function MobileBar(props: Props) {
         </nav>
       </dialog>
     </header>
+  );
+}
+
+/** Os cinco destinos principais ao alcance do polegar. O restante fica no menu do topo. */
+export function TabBar({ me }: { me: string }) {
+  const path = usePathname();
+  const tabs = [
+    { href: "/inicio", label: "Início", Icon: House }, { href: "/pessoas", label: "Pessoas", Icon: Users }, { href: "/publicar", label: "Publicar", Icon: Plus },
+    { href: "/comunidades", label: "Comunidades", Icon: UsersRound }, { href: `/perfil/${me}`, label: "Perfil", Icon: UserRound },
+  ];
+  return (
+    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
+        {tabs.map(({ href, label, Icon }) => (
+          <li key={href}>
+            <Link href={href} aria-current={path === href || path.startsWith(`${href}/`) ? "page" : undefined}
+              className="group flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-semibold text-soft aria-[current=page]:text-accent">
+              {href === "/publicar" ? <span className="grid size-8 place-items-center rounded-full bg-action text-on-action"><Icon className="size-5" aria-hidden="true" /></span> : <Icon className="size-6" aria-hidden="true" />}
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

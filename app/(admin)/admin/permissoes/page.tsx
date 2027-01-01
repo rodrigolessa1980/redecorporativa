@@ -69,7 +69,7 @@ export default async function Page() {
           const name = a.users?.employee_roster?.full_name ?? a.users?.email ?? "Colaborador";
           return (
             <Row key={a.id} title={name} meta={a.users?.email}
-              badges={<><Badge tone="green">{a.roles.name}</Badge><Badge>{structure.companies.find((c) => c.id === a.company_id)?.name ?? "Toda a organização"}</Badge></>}>
+              badges={<><Badge tone="good">{a.roles.name}</Badge><Badge>{structure.companies.find((c) => c.id === a.company_id)?.name ?? "Toda a organização"}</Badge></>}>
               {assign && a.user_id !== me.user_id && (
                 <FormDialog tone="subtle" trigger="Retirar" label={`Retirar ${a.roles.name} de ${name}`} title={`Retirar ${a.roles.name}?`} description={`${name} perde essas permissões na hora.`} action={revokeRole}>
                   <input type="hidden" name="assignment" value={a.id} /><Submit tone="danger">Retirar papel</Submit>
@@ -85,7 +85,7 @@ export default async function Page() {
       </div>
       <List label="Papéis disponíveis">
         {roles.data.map((r) => (
-          <Row key={r.id} title={r.name} badges={r.org_id ? <Badge tone="green">Personalizado</Badge> : <Badge>Padrão</Badge>}
+          <Row key={r.id} title={r.name} badges={r.org_id ? <Badge tone="good">Personalizado</Badge> : <Badge>Padrão</Badge>}
             meta={<>{r.description}{r.role_permissions.length > 0 && <>{r.description && <br />}{r.role_permissions.map((p) => labels.get(p.permission_key)).join(", ")}</>}</>}>
             {manage && r.org_id && <FormDialog trigger="Editar" label={`Editar ${r.name}`} title="Editar papel" action={saveRole}><RoleFields role={r} permissions={permissions.data} held={held} /></FormDialog>}
           </Row>

@@ -38,7 +38,7 @@ export default async function Page() {
         <List label="Domínios">
           {data.map((d) => (
             <Row key={d.id} title={`@${d.domain}`} meta={companies.find((c) => c.id === d.company_id)?.name ?? "Todas as empresas"}
-              badges={d.status === "active" ? <Badge tone="green">Ativo</Badge> : <Badge>Inativo</Badge>}>
+              badges={d.status === "active" ? <Badge tone="good">Ativo</Badge> : <Badge>Inativo</Badge>}>
               <FormDialog trigger="Editar" label={`Editar ${d.domain}`} title="Editar domínio" action={saveDomain}><Fields item={d} companies={companies} wide={wide} /></FormDialog>
             </Row>
           ))}

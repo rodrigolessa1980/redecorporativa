@@ -19,14 +19,14 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
   );
 }
 
-const TONES = { green: "bg-mint text-green", amber: "bg-amber-soft text-amber", red: "bg-danger-soft text-danger", gray: "bg-sunken text-soft" };
+const TONES = { good: "bg-tint text-accent", amber: "bg-amber-soft text-amber", red: "bg-danger-soft text-danger", gray: "bg-sunken text-soft" };
 
 export function Badge({ tone = "gray", children }: { tone?: keyof typeof TONES; children: React.ReactNode }) {
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
 }
 
 export const EntityBadge = ({ status }: { status: string }) =>
-  status === "active" ? <Badge tone="green">Ativa</Badge> : <Badge>Inativa</Badge>;
+  status === "active" ? <Badge tone="good">Ativa</Badge> : <Badge>Inativa</Badge>;
 
 /** Lista em cartão: vira blocos no celular, sem rolagem lateral. */
 export function List({ children, label }: { children: React.ReactNode; label: string }) {
@@ -53,9 +53,19 @@ export const initials = (name: string) => {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 };
 
-export function Avatar({ name, className = "size-10 text-sm" }: { name: string; className?: string }) {
+// Cada pessoa sem foto ganha sempre a mesma cor. Todas passam em contraste com o texto branco.
+const PEOPLE = ["#0b57d6", "#0e7490", "#6d3fd1", "#a8326f", "#0f766e", "#a3470c"];
+const colorOf = (name: string) => PEOPLE[[...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % PEOPLE.length];
+
+export function Avatar({ name, src, className = "size-10 text-sm" }: { name: string; src?: string | null; className?: string }) {
+  if (src) {
+    // A foto vem de uma rota com a sessão da pessoa; o otimizador de imagens não teria acesso a ela.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={`/midia/avatars/${src}`} alt="" loading="lazy" decoding="async" className={`shrink-0 rounded-full bg-sunken object-cover ${className}`} />;
+  }
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-mint font-display font-bold text-green ${className}`}>
+    <span aria-hidden="true" style={{ backgroundColor: colorOf(name) }}
+      className={`grid shrink-0 place-items-center rounded-full font-display font-bold text-white ${className}`}>
       {initials(name)}
     </span>
   );
