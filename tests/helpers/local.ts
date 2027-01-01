@@ -32,7 +32,12 @@ export async function resetData() {
     delete from auth.sessions; delete from auth.identities; delete from auth.mfa_factors;
     delete from auth.refresh_tokens; delete from auth.mfa_challenges; delete from auth.mfa_amr_claims;
     delete from auth.one_time_tokens;
-    delete from private.initial_grants;
+    delete from private.initial_grants; delete from private.action_log; delete from storage.objects;
+    delete from public.reports; delete from public.saved_posts; delete from public.comment_reactions; delete from public.reactions;
+    delete from public.comments; delete from public.post_media; delete from public.post_revisions; delete from public.posts;
+    delete from public.community_members; delete from public.communities; delete from public.blocks; delete from public.follows;
+    delete from public.privacy_settings; delete from public.profile_items; delete from public.user_interests;
+    delete from public.user_skills; delete from public.interests; delete from public.skills;
     delete from public.role_permissions where role_id in (select id from public.roles where org_id is not null);
     delete from public.roles where org_id is not null;
     delete from public.audit_logs; delete from public.terms_acceptances; delete from public.terms_versions;

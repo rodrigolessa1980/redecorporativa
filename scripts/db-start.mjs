@@ -4,7 +4,7 @@
 import { execSync } from "node:child_process";
 
 const run = (command) => execSync(command, { stdio: "inherit" });
-run("npx supabase start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,storage-api,postgres-meta,supavisor");
+run("npx supabase start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,postgres-meta,supavisor");
 run("docker restart supabase_auth_redecorporativa");
 
 for (let i = 0; ; i++) {

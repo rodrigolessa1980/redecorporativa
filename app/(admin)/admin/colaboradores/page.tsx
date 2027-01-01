@@ -94,7 +94,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
               badges={<>
                 {p.status !== "active" && <Badge>Vínculo inativo</Badge>}
                 {p.status === "active" && !p.users.length && <Badge>Ainda não entrou</Badge>}
-                {p.status === "active" && p.users[0]?.status === "active" && <Badge tone="green">Conta ativa</Badge>}
+                {p.status === "active" && p.users[0]?.status === "active" && <Badge tone="good">Conta ativa</Badge>}
                 {p.users[0]?.status === "suspended" && <Badge tone="amber">Suspenso</Badge>}
               </>}>
               {manage && (

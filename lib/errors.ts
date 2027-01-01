@@ -18,6 +18,9 @@ const MESSAGES: Record<string, string> = {
   EMAIL_LINKED: "O e-mail não pode mudar porque já existe uma conta ligada a ele.",
   ROSTER_EXISTS: "Esse e-mail já está na lista de colaboradores. Reative o vínculo por lá.",
   DUPLICATE: "Já existe um registro com esses dados.",
+  TOO_MANY: "Foram muitas ações em pouco tempo. Espere um pouco e tente de novo.",
+  LAST_COMMUNITY_ADMIN: "A comunidade ficaria sem responsável. Indique outra pessoa ou arquive a comunidade antes.",
+  AUDIENCE_WIDENED: "Já há publicações feitas só para os participantes. Para não expor ninguém, o conteúdo continua fechado.",
   BRANCH_NOT_FOUND: "a filial não existe nessa empresa",
   DEPARTMENT_NOT_FOUND: "o departamento não existe nessa empresa ou filial",
 };

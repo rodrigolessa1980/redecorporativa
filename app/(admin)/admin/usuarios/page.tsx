@@ -13,8 +13,8 @@ import { approveMembership, setMembership } from "../actions";
 export const metadata: Metadata = { title: "Contas" };
 
 const TABS = [["", "Todas"], ["pending", "Pendentes"], ["active", "Ativas"], ["suspended", "Suspensas"], ["terminated", "Encerradas"]] as const;
-const LABEL: Record<string, { text: string; tone: "green" | "amber" | "red" | "gray" }> = {
-  pending: { text: "Pendente", tone: "amber" }, active: { text: "Ativa", tone: "green" },
+const LABEL: Record<string, { text: string; tone: "good" | "amber" | "red" | "gray" }> = {
+  pending: { text: "Pendente", tone: "amber" }, active: { text: "Ativa", tone: "good" },
   suspended: { text: "Suspensa", tone: "red" }, terminated: { text: "Encerrada", tone: "gray" },
 };
 type Account = {

@@ -32,7 +32,7 @@ export default async function Page() {
       <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
         <section className="card flex flex-col p-6 sm:p-8">
           <h2 className="text-lg font-bold">Ativação voluntária</h2>
-          <p className="mt-4 font-display text-7xl font-bold tracking-tight text-green">{pct(m.accounts_active, m.roster_active)}%</p>
+          <p className="mt-4 font-display text-7xl font-bold tracking-tight text-accent">{pct(m.accounts_active, m.roster_active)}%</p>
           <p className="mt-2 text-soft">{m.accounts_active} de {m.roster_active} colaboradores já ativaram a conta.</p>
           <div className="mt-6 flex flex-wrap gap-2">
             {m.accounts_suspended > 0 && <Badge tone="amber">{m.accounts_suspended} com acesso suspenso</Badge>}
@@ -46,7 +46,7 @@ export default async function Page() {
               <li key={c.name}>
                 <div className="flex justify-between gap-4"><span className="font-semibold">{c.name}</span><span className="text-sm text-soft">{c.active} de {c.roster}</span></div>
                 <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
-                  <div className="h-full rounded-full bg-[#1aa381]" style={{ width: `${pct(c.active, c.roster)}%` }} />
+                  <div className="h-full rounded-full bg-[var(--c-blue)]" style={{ width: `${pct(c.active, c.roster)}%` }} />
                 </div>
               </li>
             ))}

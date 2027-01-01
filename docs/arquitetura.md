@@ -52,7 +52,7 @@ flowchart LR
 | Cadastro | O hook `private.before_user_created` recusa domínio externo, subdomínio não cadastrado, sufixo parecido e apelidos com `+` |
 | Sessão | O token fica em cookie `HttpOnly`. A sessão precisa ter nascido de um código: contas abertas por senha são negadas, o que impede pré-cadastrar o e-mail de um colega |
 | Leitura | RLS em todas as tabelas, negando por padrão. `anon` não lê nada |
-| Escrita | Nenhuma tabela aceita escrita direta. Só RPCs, que validam vínculo, permissão, escopo, estado e registram auditoria na mesma transação |
+| Escrita | Nenhuma tabela aceita escrita direta; fotos entram só na pasta da própria pessoa. Só RPCs, que validam vínculo, permissão, escopo, estado e registram auditoria na mesma transação |
 | Administração | Toda alteração exige verificação em duas etapas (`aal2`) |
 | Escalonamento | Ninguém concede permissão que não possui, altera o próprio acesso ou mexe em quem tem mais poder. A organização nunca fica sem administrador, inclusive em operações simultâneas |
 | Auditoria | `audit_logs` não aceita alteração nem exclusão, por gatilho |
@@ -60,6 +60,39 @@ flowchart LR
 | Erros | Mensagem clara e código de suporte. Detalhes só no log do servidor |
 
 As funções `SECURITY DEFINER` usam `search_path` vazio, nomes completos e execução revogada de `public` e `anon`. Um teste verifica isso em todas as funções. O linter do Supabase avisa sobre funções `SECURITY DEFINER` no schema `public`: aqui é intencional, são a única porta de escrita.
+
+## Pessoas, publicações e comunidades
+
+```mermaid
+erDiagram
+  users ||--o{ user_skills : tem
+  skills ||--o{ user_skills : nomeia
+  users ||--o{ user_interests : tem
+  interests ||--o{ user_interests : nomeia
+  users ||--o{ profile_items : descreve
+  users ||--o| privacy_settings : decide
+  users ||--o{ follows : segue
+  users ||--o{ blocks : bloqueia
+  users ||--o{ posts : publica
+  communities |o--o{ posts : reune
+  communities ||--o{ community_members : recebe
+  posts ||--o{ post_media : ilustra
+  posts ||--o{ post_revisions : historico
+  posts ||--o{ comments : recebe
+  posts ||--o{ reactions : recebe
+  posts |o--o{ posts : compartilha
+  users ||--o{ reports : denuncia
+```
+
+- **Uma regra de leitura.** `private.can_view_post` decide para feed, perfil, comunidade, comentários, reações, favoritos, compartilhamentos e arquivos. Não há segunda versão da regra.
+- **Audiência congelada.** A publicação guarda empresa, filial e departamento do momento. Mudar de setor não abre o que foi publicado antes.
+- **Conexão é recíproca.** Só existe quando as duas pessoas se seguem.
+- **Perfil de colegas só por função.** As tabelas de habilidades, interesses e privacidade mostram a cada pessoa apenas as próprias linhas. `get_profile` e `search_people` aplicam a privacidade, e a busca não procura no que quem pergunta não pode ver.
+- **Compartilhar não amplia.** O compartilhamento aponta para o original, e cada leitor precisa alcançá-lo.
+- **Comunidade nunca sem responsável.** A última pessoa responsável não sai sem indicar outra ou arquivar. No desligamento, assume o participante ativo mais antigo; sem ninguém, a comunidade é arquivada.
+- **Quem perde o acesso some na hora**, com suas publicações. Nada é apagado, e a reativação traz tudo de volta.
+- **Fotos.** O servidor decodifica e regrava em WebP, sem metadados. Os buckets são privados, e `/midia` entrega o arquivo com a sessão de quem pede. O navegador guarda a foto por até 5 minutos.
+- **Reações** mostram totais por publicação. Quem reagiu não é exposto e não há ranking.
 
 ## Matriz de permissões
 
@@ -73,14 +106,19 @@ Cada papel pode valer para toda a organização ou para uma empresa.
 | `org.manage`, `structure.manage`, `domains.manage` | | | | ● |
 | `roles.assign`, `roles.manage` | | | | ● |
 | `terms.manage`, `audit.read` | | | | ● |
+| `content.moderate` analisar denúncias | | | ● | ● |
 
-O moderador recebe permissões com a moderação, na Fase 2. Criar uma nova organização não é permissão de ninguém na aplicação: é tarefa de quem opera o banco.
+Quem modera alcança só o escopo do papel, não vê casos em que é parte e precisa da segunda etapa para decidir. Criar uma nova organização não é permissão de ninguém na aplicação: é tarefa de quem opera o banco.
 
 ## RPCs
 
 | Quem | Funções |
 | --- | --- |
 | Qualquer pessoa com sessão | `my_access_state`, `activate_membership`, `submit_membership_request`, `my_pending_terms`, `accept_terms`, `save_my_profile`, `my_context` |
+| Pessoas | `get_profile`, `my_profile`, `search_people`, `suggestions`, `tag_suggestions`, `save_my_professional`, `save_my_personal`, `save_my_privacy`, `set_my_avatar`, `follow_user`, `block_user`, `my_blocks` |
+| Publicações | `feed`, `get_post`, `create_post`, `edit_post`, `set_post_status`, `react`, `save_post`, `post_comments`, `add_comment`, `delete_comment`, `like_comment`, `report_content` |
+| Comunidades | `list_communities`, `get_community`, `save_community`, `set_community_cover`, `join_community`, `leave_community`, `set_community_role`, `archive_community` |
+| Moderação | `moderation_queue`, `decide_report` |
 | Administração | `admin_save_organization`, `admin_save_company`, `admin_save_branch`, `admin_save_department`, `configure_domain`, `admin_save_roster`, `admin_import_roster`, `admin_set_roster_status`, `admin_set_membership`, `admin_approve_membership`, `assign_role`, `revoke_role`, `save_role`, `publish_terms`, `admin_metrics` |
 | Só no banco | `private.bootstrap_organization` |
 

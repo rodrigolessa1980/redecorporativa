@@ -21,7 +21,7 @@ export default async function Page() {
         <section className="card p-6 sm:p-8">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-bold">Verificação em duas etapas</h2>
-            {me.aal === "aal2" ? <Badge tone="green">Confirmada nesta sessão</Badge> : factor ? <Badge tone="amber">Falta confirmar</Badge> : <Badge>Não configurada</Badge>}
+            {me.aal === "aal2" ? <Badge tone="good">Confirmada nesta sessão</Badge> : factor ? <Badge tone="amber">Falta confirmar</Badge> : <Badge>Não configurada</Badge>}
           </div>
           {me.aal === "aal2" && <p className="text-soft">Tudo certo. Em cada novo acesso, confirme o código do seu aplicativo antes de alterar dados administrativos.</p>}
           {me.aal !== "aal2" && factor && (

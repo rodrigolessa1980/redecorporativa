@@ -27,7 +27,7 @@ export function ThemeChoice() {
       <legend className="sr-only">Aparência</legend>
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-sunken p-1 sm:max-w-md">
         {OPTIONS.map(({ value, label, Icon }) => (
-          <label key={value} className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold text-soft has-checked:bg-surface has-checked:text-ink has-checked:shadow-card has-focus-visible:outline-3 has-focus-visible:outline-green">
+          <label key={value} className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold text-soft has-checked:bg-surface has-checked:text-ink has-checked:shadow-card has-focus-visible:outline-3 has-focus-visible:outline-accent">
             <input type="radio" name="theme" value={value} checked={current === value} className="sr-only"
               onChange={() => {
                 apply(value);

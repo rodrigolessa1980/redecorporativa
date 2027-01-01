@@ -12,7 +12,7 @@ export function Notice({ tone, children }: { tone: "ok" | "error"; children: Rea
   const Icon = tone === "ok" ? CircleCheck : CircleAlert;
   return (
     <p role={tone === "ok" ? "status" : "alert"}
-      className={`flex gap-2.5 rounded-2xl px-4 py-3 text-sm leading-relaxed ${tone === "ok" ? "bg-mint text-ink" : "bg-danger-soft text-danger"}`}>
+      className={`flex gap-2.5 rounded-2xl px-4 py-3 text-sm leading-relaxed ${tone === "ok" ? "bg-tint text-ink" : "bg-danger-soft text-danger"}`}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
@@ -73,7 +73,7 @@ export function TextArea({ label, hint, optional, ...input }: FieldProps & React
   return (
     <div className="grid gap-1.5">
       <Label id={id} label={label} optional={optional} />
-      <textarea id={id} className="field min-h-24" rows={3} required={!optional} aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
+      <textarea id={id} className="field grow min-h-24" rows={3} required={!optional} aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
       {hint && <p id={`${id}-hint`} className="text-sm text-soft">{hint}</p>}
     </div>
   );

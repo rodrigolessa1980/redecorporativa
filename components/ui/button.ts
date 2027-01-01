@@ -5,7 +5,7 @@ const TONES: Record<ButtonTone, string> = {
   quiet: "border border-line bg-surface text-ink hover:bg-sunken",
   danger: "bg-danger-soft text-danger hover:brightness-95",
   subtle: "text-danger hover:bg-danger-soft",
-  light: "bg-white text-[#0b4f5c] hover:bg-[#d5f5ea]",
+  light: "bg-white text-deep hover:bg-on-deep",
 };
 
 export const buttonClass = (tone: ButtonTone = "primary", size: "md" | "sm" = "md") =>
