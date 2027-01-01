@@ -3,11 +3,13 @@ import sharp from "sharp";
 import { createClient } from "@/lib/supabase/server";
 import type { Media } from "./types";
 
-export type Bucket = "avatars" | "posts" | "communities";
+export type Bucket = "avatars" | "posts" | "communities" | "events" | "documents";
 const SIZES: Record<Bucket, { width: number; height: number; fit: "cover" | "inside" }> = {
   avatars: { width: 400, height: 400, fit: "cover" },
   communities: { width: 1600, height: 560, fit: "cover" },
+  events: { width: 1600, height: 800, fit: "cover" },
   posts: { width: 1600, height: 1600, fit: "inside" },
+  documents: { width: 1600, height: 1600, fit: "inside" },
 };
 const FORMATS = ["jpeg", "png", "webp", "avif", "heif", "gif"];
 
@@ -19,7 +21,7 @@ async function normalize(file: File, bucket: Bucket) {
   try {
     const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 60_000_000 });
     if (!FORMATS.includes((await image.metadata()).format ?? "")) throw new Error("formato");
-    return await image.rotate().resize({ ...size, withoutEnlargement: bucket === "posts" }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+    return await image.rotate().resize({ ...size, withoutEnlargement: size.fit === "inside" }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
   } catch {
     throw new ImageError("Não conseguimos ler uma das fotos. Use JPG, PNG ou WebP.");
   }

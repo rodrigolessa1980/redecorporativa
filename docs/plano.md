@@ -5,7 +5,7 @@
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
 | 1. Fundação segura | Estrutura organizacional, autenticação, vínculo, papéis, RLS, termos, desligamento | Em revisão |
-| 2. MVP dos quatro pilares | Perfil, diretório, habilidades, comunidades, feed, eventos simples, dúvidas, base de conhecimento, conquistas, RH básico, notificações, moderação, PWA, Conexões Sociais | Em andamento: passos 1 e 2 prontos, comunidades prontas |
+| 2. MVP dos quatro pilares | Perfil, diretório, habilidades, comunidades, feed, eventos simples, dúvidas, base de conhecimento, conquistas, RH básico, notificações, moderação, PWA, Conexões Sociais | Em andamento: passos 1 a 4 prontos |
 | 3. Piloto de 90 dias | Grupo voluntário, medição e decisão de continuar | Só após homologar a Fase 2 |
 | 4. Expansão | Galeria completa, ideias e eventos avançados, enquetes, treinamentos | Backlog |
 | 5. Comunicação | Chat, push, e-mail, integrações adicionais | Backlog |
@@ -50,9 +50,26 @@ As demais rotas da seção 39 entram com os respectivos módulos.
 | Moderação | `/admin/denuncias` |
 | Arquivos | `/midia/:bucket/...`, com a sessão de quem pede |
 
+## Rotas da Fase 2, eventos
+
+| Área | Rotas |
+| --- | --- |
+| Agenda | `/eventos` (próximos, calendário, meus e histórico), `/eventos/:id` |
+| Organização | `/eventos/novo`, `/eventos/:id/editar` |
+| Arquivo para o celular | `/eventos/:id/agenda.ics`, com a sessão de quem pede |
+
+## Rotas da Fase 2, dúvidas e conhecimento
+
+| Área | Rotas |
+| --- | --- |
+| Dúvidas | `/duvidas` (em aberto, resolvidas, minhas, comigo e todas), `/duvidas/nova`, `/duvidas/:id`, `/duvidas/:id/editar` |
+| Conhecimento | `/conhecimento`, `/conhecimento/:id` |
+| Curadoria | `/conhecimento/novo`, `/conhecimento/:id/editar` |
+| Anexos | `/anexo/:id`, com a sessão de quem pede |
+
 ## Componentes
 
-- `components/feed`, `components/profile`, `components/communities`: módulos da Fase 2.
+- `components/feed`, `components/profile`, `components/communities`, `components/events`, `components/knowledge`: módulos da Fase 2.
 - `lib/social`: tipos, rótulos, leitura e tratamento de fotos.
 - `components/brand`: marca e ilustração.
 - `components/ui`: botão, campo, formulário, janela, lista, avisos e tema.
@@ -74,6 +91,7 @@ As demais rotas da seção 39 entram com os respectivos módulos.
 | Colaboradores sem e-mail | A entrada usa código por e-mail | Precisam de um e-mail individual em domínio autorizado |
 | Textos dos termos e da privacidade | Exigem revisão jurídica e LGPD | Minuta marcada como tal |
 | Política de retenção | Não inventamos prazos legais | Nada é apagado automaticamente |
+| Responsáveis pela curadoria | Revisam artigos e publicam os que não nasceram de uma dúvida | Papel pronto. Enquanto ninguém o recebe, só a administração cuida da base |
 | Responsáveis pela moderação | Necessários antes do primeiro conteúdo real | Papel e fila prontos, sem pessoas definidas |
 | Permissões finais por empresa | Define o alcance de cada RH | Papéis padrão e personalizados por empresa |
 | Hospedagem da aplicação | Necessária para homologação | Não definida |

@@ -16,6 +16,9 @@ const ACTIONS: Record<string, string> = {
   "member.activated": "Conta ativada pelo vínculo", "member.approved": "Vínculo aprovado", "member.active": "Conta reativada",
   "member.suspended": "Conta suspensa", "member.terminated": "Conta encerrada", "role.assigned": "Papel atribuído", "role.revoked": "Papel retirado",
   "role.created": "Papel criado", "role.updated": "Papel alterado", "terms.published": "Termos publicados",
+  "event.published": "Evento oficial publicado", "event.updated": "Evento oficial alterado", "event.cancelled": "Evento cancelado",
+  "article.published": "Artigo publicado", "article.updated": "Artigo alterado", "article.current": "Artigo conferido", "article.outdated": "Artigo marcado como desatualizado",
+  "article.archived": "Artigo arquivado",
 };
 type Log = { id: number; action: string; actor_label: string; target_label: string | null; details: { reason?: string; role?: string; status?: string; version?: number }; created_at: string };
 const PAGE = 50;

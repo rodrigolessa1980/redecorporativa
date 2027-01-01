@@ -1,4 +1,4 @@
-import { Flag, Lock, Settings2 } from "lucide-react";
+import { CalendarPlus, Flag, Lock, Settings2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,15 +6,17 @@ import { archiveCommunity, reportContent, setCommunityRole, setCover } from "../
 import { count } from "@/components/communities/card";
 import { Cover } from "@/components/communities/cover";
 import { CommunityForm, JoinButton } from "@/components/communities/forms";
+import { EventRow } from "@/components/events/row";
 import { Feed } from "@/components/feed/feed";
 import { composerMe } from "@/components/feed/home";
 import { PhotoPicker } from "@/components/profile/editors";
+import { buttonClass } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/dialog";
 import { Select, Submit, TextArea } from "@/components/ui/form";
 import { Avatar, Badge, Empty } from "@/components/ui/page";
 import { feedPage, read } from "@/lib/social/data";
 import { CATEGORIES, labelOf, REASONS } from "@/lib/social/labels";
-import type { CommunityDetail } from "@/lib/social/types";
+import type { CommunityDetail, EventPage } from "@/lib/social/types";
 
 export const metadata: Metadata = { title: "Comunidade" };
 
@@ -24,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const c = await read<CommunityDetail | null>("get_community", { p_id: id });
   if (!c) notFound();
   const query = { community: id };
-  const posts = c.readable ? await feedPage(query) : null;
+  const [posts, agenda] = c.readable ? await Promise.all([feedPage(query), read<EventPage>("list_events", { p_community: id, p_limit: 4 })]) : [null, null];
   const admin = c.role === "admin";
   return (
     <>
@@ -47,7 +49,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 empty={{ title: "A conversa começa com alguém", text: c.role ? "Apresente-se ou proponha um assunto." : "Participe para publicar aqui." }} />
             : <Empty title="A conversa é de quem participa">Entre na comunidade para ler e publicar. Você pode sair quando quiser.</Empty>}
         </section>
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 gap-5">
+          {agenda && (agenda.events.length > 0 || c.role) && (
+            <section className="card p-5" aria-labelledby="encontros">
+              <h2 id="encontros" className="text-lg font-bold">Próximos encontros</h2>
+              {agenda.events.length > 0
+                ? <ul className="mt-3 grid grid-cols-1 gap-1">{agenda.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
+                : <p className="mt-1.5 text-sm text-soft">Nada marcado ainda. Que tal propor uma data?</p>}
+              {c.role && <Link href={`/eventos/novo?comunidade=${id}`} className={`${buttonClass("quiet", "sm")} mt-4`}><CalendarPlus className="size-4 text-accent" aria-hidden="true" />Marcar encontro</Link>}
+            </section>
+          )}
           {c.rules && <section className="card p-5"><h2 className="text-lg font-bold">Combinados</h2><p className="mt-2 leading-relaxed whitespace-pre-wrap">{c.rules}</p></section>}
           <section className="card p-5" aria-labelledby="participantes">
             <h2 id="participantes" className="text-lg font-bold">Participantes</h2>

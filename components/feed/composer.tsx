@@ -22,6 +22,8 @@ export function Composer({ me, space = "personal", community, open: startOpen = 
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [error, setError] = useState<string>();
   const [round, setRound] = useState(0);
+  // Enquanto a foto é reduzida ela ainda não está na lista, e publicar a deixaria para trás.
+  const [reading, setReading] = useState(false);
   const [pending, start] = useTransition();
   const request = useRef("");
   const files = useRef<HTMLInputElement>(null);
@@ -34,7 +36,9 @@ export function Composer({ me, space = "personal", community, open: startOpen = 
     request.current = "";
     const chosen = [...(list ?? [])].slice(0, 4 - photos.length);
     if ((list?.length ?? 0) > chosen.length) setError("São até 4 fotos por publicação. Ficamos com as primeiras.");
+    setReading(true);
     const ready = await Promise.all(chosen.map(shrink));
+    setReading(false);
     setPhotos((old) => [...old, ...ready.map((file) => ({ file, url: URL.createObjectURL(file), alt: "" }))].slice(0, 4));
     if (files.current) files.current.value = "";
   }
@@ -120,7 +124,7 @@ export function Composer({ me, space = "personal", community, open: startOpen = 
             </button>
             <div className="flex gap-2">
               {!startOpen && !body && photos.length === 0 && <button type="button" onClick={() => setOpen(false)} className={buttonClass("quiet", "sm")}>Cancelar</button>}
-              <button type="submit" disabled={pending} className={buttonClass("primary", "sm")}>
+              <button type="submit" disabled={pending || reading} className={buttonClass("primary", "sm")}>
                 {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}{pending ? "Publicando…" : "Publicar"}
               </button>
             </div>

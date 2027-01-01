@@ -67,7 +67,8 @@ describe("superfície", () => {
   test("funções internas não são chamadas de fora", async () => {
     const open = await sql<{ f: string }>(`select p.proname f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'private' and has_function_privilege('authenticated', p.oid, 'execute') order by 1`);
-    expect(open.map((r) => r.f)).toEqual(["can_delete_file", "can_read_file", "can_view_comment_id", "can_view_post_id", "can_write_file",
+    expect(open.map((r) => r.f)).toEqual(["can_delete_document", "can_delete_file", "can_open_answer_id", "can_open_article_id", "can_open_event_id",
+      "can_open_question_id", "can_read_document", "can_read_file", "can_view_comment_id", "can_view_post_id", "can_write_document", "can_write_file",
       "current_member", "current_org", "has_permission", "permitted_companies"]);
     expect(await sql(`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')`)).toEqual([]);

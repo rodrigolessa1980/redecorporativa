@@ -1,3 +1,4 @@
+import { EventRow } from "@/components/events/row";
 import { ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { Cover } from "@/components/communities/cover";
@@ -6,7 +7,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/page";
 import { requireMember } from "@/lib/auth/session";
 import { feedPage, myProfile, read } from "@/lib/social/data";
-import type { Community, Person, Space } from "@/lib/social/types";
+import type { Community, EventPage, Person, Space } from "@/lib/social/types";
 import { Feed } from "./feed";
 import type { Me } from "./composer";
 
@@ -25,8 +26,9 @@ const EMPTY = {
 /** Mesmo feed com três recortes. As sugestões ficam ao lado no computador e abaixo no celular. */
 export async function Home({ path, space, children }: { path: (typeof TABS)[number][0]; space?: Space; children?: React.ReactNode }) {
   const session = await requireMember();
-  const [me, page, side] = await Promise.all([
+  const [me, page, side, agenda] = await Promise.all([
     composerMe(), feedPage({ space }), read<{ people: (Person & { common: string[] })[]; communities: Community[] }>("suggestions"),
+    read<EventPage>("list_events", { p_limit: 3 }),
   ]);
   const admin = Object.keys(session.permissions).length > 0;
   return (
@@ -42,12 +44,21 @@ export async function Home({ path, space, children }: { path: (typeof TABS)[numb
           </nav>
         </Feed>
       </div>
-      <aside aria-label="Sugestões" className="grid content-start gap-5">
+      <aside aria-label="Sugestões" className="grid grid-cols-1 content-start gap-5">
         {admin && session.aal === "aal1" && (
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold"><ShieldCheck className="size-5 text-accent" aria-hidden="true" />Segunda etapa</h2>
             <p className="mt-1.5 mb-4 text-sm text-soft">Para alterar dados administrativos, confirme o código do seu aplicativo autenticador.</p>
             <Link href="/configuracoes/seguranca" className={buttonClass("quiet", "sm")}>Confirmar agora</Link>
+          </section>
+        )}
+        {agenda.events.length > 0 && (
+          <section className="card p-5" aria-labelledby="agenda">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="agenda" className="text-lg font-bold">Próximos eventos</h2>
+              <Link href="/eventos" className="text-sm font-semibold text-accent hover:underline">Ver agenda</Link>
+            </div>
+            <ul className="mt-3 grid grid-cols-1 gap-1">{agenda.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
           </section>
         )}
         <section className="card p-5" aria-labelledby="afins">

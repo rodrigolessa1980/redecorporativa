@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { decideReport } from "@/app/(social)/actions";
+import { Attachments } from "@/components/knowledge/text";
 import { FormDialog } from "@/components/ui/dialog";
 import { Submit, TextArea } from "@/components/ui/form";
 import { Badge, Empty, PageHeader } from "@/components/ui/page";
@@ -11,9 +12,13 @@ import type { Report } from "@/lib/social/types";
 import { formatDate } from "@/lib/structure";
 
 export const metadata: Metadata = { title: "Denúncias" };
-const TARGET = { post: "Publicação", comment: "Comentário", community: "Comunidade", profile: "Perfil" };
+const TARGET = { post: "Publicação", comment: "Comentário", community: "Comunidade", profile: "Perfil", event: "Evento", question: "Dúvida", answer: "Resposta", article: "Artigo" };
 const REMOVE = {
   post: "A publicação deixa de aparecer para todos, inclusive para quem publicou.", comment: "O comentário deixa de aparecer para todos, com as respostas.",
+  question: "A dúvida deixa de aparecer para todos, com as respostas e o artigo feito a partir dela.",
+  answer: "A resposta deixa de aparecer. Se era a solução aceita, a dúvida volta à discussão e o artigo sai da base.",
+  article: "O artigo sai da base de conhecimento. A dúvida de origem continua.",
+  event: "O evento deixa de aparecer para todos, com as respostas e os comentários.",
   community: "A comunidade é arquivada e deixa de aparecer.", profile: "Saem a foto, o apelido, a biografia e os assuntos de ajuda. O nome e os dados do RH ficam.",
 };
 
@@ -43,9 +48,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               {r.media.length > 0 && (
                 <ul className="flex flex-wrap gap-2" aria-label="Fotos">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {r.media.map((m, i) => <li key={m}><img src={mediaUrl("posts", m)} alt={`Foto ${i + 1} da publicação denunciada`} className="size-28 rounded-xl object-cover" /></li>)}
+                  {r.media.map((m, i) => <li key={m}><img src={mediaUrl(r.target_type === "event" ? "events" : "posts", m)} alt={`Foto ${i + 1} do conteúdo denunciado`} className="size-28 rounded-xl object-cover" /></li>)}
                 </ul>
               )}
+              {r.files.length > 0 && <Attachments files={r.files} />}
               {r.details && <p><span className="font-semibold">Detalhes:</span> {r.details}</p>}
               {r.justification && <p><span className="font-semibold">Decisão:</span> {r.justification}</p>}
               {open && (

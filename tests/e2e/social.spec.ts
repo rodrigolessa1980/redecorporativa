@@ -75,6 +75,8 @@ test("foto de perfil e publicação com foto, sem a localização do arquivo", a
 });
 
 test("arquivo que não é imagem é recusado e o texto permanece", async () => {
+  // Foto lenta de reduzir: enviar precisa esperar por ela, senão ela ficaria para trás.
+  await caio.evaluate(() => { const real = window.createImageBitmap; window.createImageBitmap = (async (...a: [ImageBitmapSource]) => { await new Promise((r) => setTimeout(r, 700)); return real(...a); }) as typeof real; });
   await caio.getByLabel("O que você quer contar").fill("Com anexo errado");
   await caio.getByRole("form", { name: "Nova publicação" }).locator("input[type=file]").setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("<html>") });
   await caio.getByRole("button", { name: "Publicar", exact: true }).click();

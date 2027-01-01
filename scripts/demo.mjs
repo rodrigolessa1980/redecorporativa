@@ -1,8 +1,8 @@
-// Preenche o Supabase LOCAL com pessoas, comunidades e publicações fictícias. APAGA os dados que houver nele.
+// Preenche o Supabase LOCAL com pessoas, comunidades, publicações e eventos fictícios. APAGA os dados que houver nele.
 // Uso: npm run db:demo. Tudo passa pelas mesmas funções que a aplicação usa, com a sessão de cada pessoa.
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { activate, id, resetData, sql } from "../tests/helpers/local.ts";
+import { activate, id, resetData, sql, withMfa } from "../tests/helpers/local.ts";
 
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 await resetData();
@@ -73,6 +73,70 @@ await say(d, "livia", "Salvou meu mês!", q);
 const e = await post("caio", "Primeiro longão do ano, seis da manhã. Éramos três na largada e sete na padaria. Sábado que vem tem mais, com percurso de 5 km para quem está começando.", { p_community: run, p_media: [{ ...(await photo("caio", "posts", sunrise, 1400)), alt: "Ilustração de duas pessoas correndo em uma estrada ao nascer do sol" }] });
 await react(e, { helena: "love", livia: "celebrate", rafael: "like" });
 await say(e, "helena", "Sábado eu vou. Devagar, mas vou.");
+// Eventos, com datas contadas a partir de hoje.
+const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+const nextWeekday = (week, from = 1) => { for (let n = from; ; n++) if (new Date(`${day(n)}T12:00:00Z`).getUTCDay() === week) return day(n); };
+const event = async (who, over, answers = {}) => {
+  const { id: e } = ok(await db[who].rpc("save_event", { p_id: null, p_request: randomUUID(), p_timezone: "America/Sao_Paulo", p_capacity: null, p_rules: null, p_audience: "organization",
+    p_community: null, p_official: false, p_cover: null, p_publish: true, ...over }));
+  for (const [p, status] of Object.entries(answers)) ok(await db[p].rpc("rsvp_event", { p_event: e, p_status: status }));
+  return e;
+};
+const grill = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#1b1440"/><stop offset="1" stop-color="#b4462f"/></linearGradient></defs><rect width="1600" height="800" fill="url(#g)"/><g fill="#ffd27a"><circle cx="180" cy="150" r="11"/><circle cx="420" cy="215" r="11"/><circle cx="660" cy="240" r="11"/><circle cx="910" cy="235" r="11"/><circle cx="1160" cy="200" r="11"/><circle cx="1410" cy="130" r="11"/></g><path d="M0 90C500 300 1100 300 1600 60" fill="none" stroke="#ffd27a" stroke-opacity=".45" stroke-width="4"/><path d="M0 660h1600v140H0Z" fill="#120d2b"/><path d="M560 440h480c0 130-90 190-240 190S560 570 560 440Z" fill="#2a2150"/><path d="M540 425h520v22H540Z" fill="#8f86c9"/><path d="m690 620-60 150m280-150 60 150" stroke="#2a2150" stroke-width="18"/><g fill="#f08a3c"><path d="M660 420c-30-60 20-80 10-130 50 40 60 90 40 130Z"/><path d="M790 420c-40-80 30-110 15-180 70 60 80 130 50 180Z"/><path d="M930 420c-25-50 15-70 10-110 45 35 50 75 35 110Z"/></g></svg>`;
+const weekend = nextWeekday(6, 2);
+const runDay = await event("caio", { p_title: "Longão com café no fim", p_description: "Saímos juntos, cada um no seu ritmo, e terminamos na padaria. Tem percurso de 5 km para quem está começando e de 12 km para quem quer mais.\n\nLeve água e uma camiseta seca.", p_category: "sport",
+  p_date: weekend, p_start: "06:30", p_end: "09:00", p_location: "Parque das Nascentes, portão 2", p_capacity: 5, p_rules: "Ninguém fica para trás.\nDesistiu? Mude sua resposta para liberar a vaga.", p_community: run,
+  p_cover: (await photo("caio", "events", sunrise, { width: 1600, height: 800, position: "centre" })).path }, { livia: "going", rafael: "going", marina: "going", dora: "maybe", helena: "going", iara: "going" });
+await db.caio.rpc("rsvp_event", { p_event: runDay, p_status: "going" });
+const ask = ok(await db.iara.rpc("add_event_comment", { p_event: runDay, p_parent: null, p_body: "Nunca corri 5 km. Posso ir caminhando um pedaço?" })).id;
+ok(await db.caio.rpc("add_event_comment", { p_event: runDay, p_parent: ask, p_body: "Pode e deve! Eu fecho o grupo e vou com você." }));
+await event("bruno", { p_title: "Churrasco de boas-vindas", p_description: "Para quem chegou no último mês conhecer a turma. A carne é por nossa conta, a sobremesa é por sua.", p_category: "food",
+  p_date: nextWeekday(5, 6), p_start: "19:00", p_end: "23:00", p_location: "Área de convivência da Matriz", p_cover: (await photo("bruno", "events", grill, { width: 1600, height: 800 })).path }, { dora: "going", marina: "going", helena: "maybe", caio: "going" });
+await event("rafael", { p_title: "Power BI do zero em uma hora", p_description: "Traga uma planilha sua. A ideia é sair com o primeiro painel pronto.", p_category: "technology",
+  p_date: nextWeekday(3, 4), p_start: "12:30", p_end: "13:30", p_location: "Sala Ipê e chamada de vídeo", p_community: data, p_capacity: 20 }, { livia: "going", helena: "going", marina: "going" });
+await event("iara", { p_title: "Volta fotográfica no centro", p_description: "Duas horas andando devagar e olhando para cima. Celular vale.", p_category: "arts", p_date: nextWeekday(0, 12), p_start: "15:30", p_end: "17:30", p_location: "Em frente ao teatro antigo" }, { helena: "going" });
+await event("livia", { p_title: "Passeio de moto até a serra", p_description: "Sessenta quilômetros de estrada boa, com parada para almoço.", p_category: "travel", p_date: nextWeekday(6, 20), p_start: "08:00", p_end: "16:00", p_location: "Posto da rodovia, km 12", p_capacity: 2 }, { dora: "going", bruno: "going" });
+await withMfa(db.helena);
+await event("helena", { p_title: "Encontro de líderes do grupo", p_description: "As prioridades do semestre, com tempo para perguntas de todas as empresas.", p_category: "career", p_date: nextWeekday(2, 9), p_start: "09:00", p_end: "11:30", p_location: "Auditório da Matriz", p_official: true }, { marina: "going", livia: "going", bruno: "maybe" });
+const old = await event("marina", { p_title: "Café com quem chegou", p_description: "Uma roda de conversa com as pessoas novas do grupo.", p_category: "food", p_date: day(2), p_start: "15:00", p_end: "16:00", p_location: "Copa do segundo andar" }, { helena: "going", bruno: "going" });
+await sql("update public.events set starts_at = starts_at - interval '14 days', ends_at = ends_at - interval '14 days' where id = $1", [old]);
+
+// Dúvidas e base de conhecimento.
+const inquire = async (who, p_title, p_problem, p_category, p_tags, over = {}) => ok(await db[who].rpc("create_question", { p_request: randomUUID(), p_title, p_problem, p_context: null, p_category, p_tags,
+  p_audience: "organization", p_about_company: null, p_about_department: null, p_assignee: null, p_files: [], ...over }));
+const respond = async (question, who, p_body, over = {}) => ok(await db[who].rpc("add_answer", { p_request: randomUUID(), p_question: question, p_parent: null, p_kind: "solution", p_body, p_files: [], ...over }));
+const help = async (answer, ...who) => { for (const w of who) ok(await db[w].rpc("support_answer", { p_id: answer, p_support: true })); };
+const settle = (question, who, answer) => db[who].rpc("accept_answer", { p_question: question, p_answer: answer, p_publish: true }).then(ok);
+const sheet = async (who, name, lines) => {
+  const path = `${org}/${uid[who]}/${randomUUID()}.csv`;
+  ok(await db[who].storage.from("documents").upload(path, Buffer.from(lines.join("\n")), { contentType: "text/csv" }));
+  return { path, name };
+};
+const q1 = await inquire("caio", "Como automatizar a conferência de duas planilhas?", "Toda segunda eu comparo a planilha de expedição com a de recebimento, linha por linha. São umas 800 linhas e sempre escapa alguma diferença de quantidade.", "systems", ["Excel", "Conferência de carga"],
+  { p_context: "Tentei filtrar por código nas duas e olhar lado a lado, mas continua lento e cansativo.", p_assignee: uid.rafael, p_files: [await sheet("caio", "expedicao-exemplo.csv", ["codigo;quantidade", "A-102;40", "A-118;12"])] });
+const a1 = await respond(q1, "rafael", "Dá para resolver com uma coluna a mais, sem macro:\n\n1. Coloque as duas planilhas no mesmo arquivo, uma em cada aba.\n2. Na aba de expedição, use PROCX para buscar a quantidade recebida pelo código.\n3. Na coluna ao lado, subtraia uma quantidade da outra.\n4. Filtre o que for diferente de zero. Só essas linhas precisam de conferência.\n\nDeixei um modelo pronto no anexo.",
+  { p_files: [await sheet("rafael", "modelo-de-conferencia.csv", ["codigo;expedido;recebido;diferenca", "A-102;40;38;2"])] });
+await respond(q1, "livia", "Se o código tiver espaço no fim, a busca falha. Use ARRUMAR antes.", { p_parent: a1 });
+const a1b = await respond(q1, "marina", "No RH fazemos algo parecido com tabela dinâmica: junta tudo em uma aba só e soma por código. Demora mais para montar, mas dá uma visão geral.", { p_kind: "experience" });
+await help(a1, "caio", "livia", "helena", "marina"); await help(a1b, "caio");
+await settle(q1, "caio", a1);
+const q2 = await inquire("bruno", "Como saber se o rolamento da esteira vai falhar?", "As esteiras param sem aviso e perdemos quase um turno até trocar a peça. Queria perceber antes.", "maintenance", ["Esteira", "Manutenção"]);
+const a2 = await respond(q2, "dora", "Três sinais aparecem antes da quebra: chiado fino na partida, mancal quente ao toque depois de meia hora e pó escuro perto do eixo.\n\nApareceu um deles? Programe a troca para a próxima parada. Com dois, não espere o fim do turno.");
+await help(a2, "bruno", "caio", "rafael"); await settle(q2, "bruno", a2);
+const q3 = await inquire("livia", "Qual o jeito mais rápido de registrar avaria na entrega?", "O motorista liga, eu anoto e depois passo para o sistema. Às vezes a foto se perde no caminho.", "logistics", ["Entregas"]);
+const a3 = await respond(q3, "caio", "O próprio motorista abre o registro pelo celular ainda no cliente e anexa a foto ali. Testamos por duas semanas e nenhuma se perdeu.");
+await help(a3, "livia"); await settle(q3, "livia", a3);
+ok(await db.livia.rpc("reopen_question", { p_id: q3, p_reason: "O aplicativo mudou e o botão de foto saiu do lugar." }));
+const q4 = await inquire("iara", "Como organizar o retorno de quem testou uma tela nova?", "Recebo comentários por mensagem, e-mail e corredor. Na hora de decidir, metade sumiu.", "processes", ["Pesquisa com usuários"]);
+await respond(q4, "helena", "Uso uma planilha com três colunas: o que a pessoa tentou, onde parou e o que esperava. Todo retorno entra ali no mesmo dia.", { p_kind: "experience" });
+await inquire("marina", "Como montar um roteiro curto para o primeiro dia?", "Cada área recebe quem chega de um jeito. Quero um roteiro de uma página que sirva para todas, com o essencial da manhã e da tarde.", "people", ["Integração"]);
+await inquire("dora", "Alguém já mediu o consumo de energia por máquina?", "Preciso comparar o gasto da linha 2 antes e depois da troca dos motores, sem parar a produção.", "production", ["Elétrica industrial"], { p_assignee: uid.bruno });
+const guide = { p_id: null, p_version: null, p_tags: [], p_audience: "organization", p_about_company: null, p_about_department: null, p_next_review: null, p_note: null };
+ok(await db.helena.rpc("save_article", { ...guide, p_title: "O que conferir antes de entrar na área de carga", p_problem: "Visitantes e colegas de outras áreas nem sempre conhecem as regras da doca.", p_category: "safety", p_tags: ["Segurança do trabalho"],
+  p_solution: "1. Vista colete e calçado fechado.\n2. Avise quem coordena o turno.\n3. Ande só pela faixa azul.\n4. Pare e faça contato visual antes de cruzar com uma empilhadeira." }));
+ok(await db.helena.rpc("save_article", { ...guide, p_title: "Como pedir acesso a um sistema", p_problem: "Quem chega ou muda de área não sabe a quem pedir acesso.", p_category: "systems", p_solution: "Abra um chamado com o nome do sistema, o motivo e quem coordena você. O acesso costuma sair em um dia útil." }));
+await sql(`with t as (select id, row_number() over (order by created_at desc) n from public.questions) update public.questions q set created_at = now() - t.n * t.n * interval '95 minutes' from t where t.id = q.id`);
+
 for (const [x, y] of [["helena", "marina"], ["marina", "helena"], ["livia", "caio"]]) ok(await db[x].rpc("follow_user", { p_user: uid[y], p_follow: true }));
 await sql(`with t as (select id, row_number() over (order by created_at desc) n from public.posts) update public.posts p set created_at = now() - t.n * t.n * interval '37 minutes' from t where t.id = p.id`);
 console.log("Dados fictícios prontos. Entre com helena.prado@aurora.example.");
