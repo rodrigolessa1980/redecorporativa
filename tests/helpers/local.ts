@@ -6,7 +6,7 @@ import { Client } from "pg";
 // Os testes só rodam contra o Supabase local: a limpeza apaga todos os dados.
 export const API_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
-const DB_URL = process.env.TEST_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+export const DB_URL = process.env.TEST_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const MAIL_URL = "http://127.0.0.1:54324";
 
 for (const url of [API_URL, DB_URL]) {
@@ -33,6 +33,7 @@ export async function resetData() {
     delete from auth.refresh_tokens; delete from auth.mfa_challenges; delete from auth.mfa_amr_claims;
     delete from auth.one_time_tokens;
     delete from private.initial_grants; delete from private.action_log; delete from storage.objects;
+    delete from public.event_participants; delete from public.events;
     delete from public.reports; delete from public.saved_posts; delete from public.comment_reactions; delete from public.reactions;
     delete from public.comments; delete from public.post_media; delete from public.post_revisions; delete from public.posts;
     delete from public.community_members; delete from public.communities; delete from public.blocks; delete from public.follows;

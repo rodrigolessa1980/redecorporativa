@@ -11,13 +11,13 @@ const LOOK: Record<Category, { from: string; to: string; Icon: typeof Trophy }> 
   technology: { from: "#07122b", to: "#1673ff", Icon: Cpu }, career: { from: "#243b6b", to: "#4f7fd9", Icon: Briefcase },
   volunteering: { from: "#a32a3f", to: "#f07a86", Icon: HeartHandshake }, other: { from: "#33415c", to: "#7488ad", Icon: Shapes },
 };
-export const categoryIcon = (c: Category) => LOOK[c].Icon;
+export const categoryColor = (c: Category) => LOOK[c].from;
 
-export function Cover({ community, className = "" }: { community: { category: Category; cover: string | null }; className?: string }) {
+export function Cover({ community, bucket = "communities", className = "" }: { community: { category: Category; cover: string | null }; bucket?: "communities" | "events"; className?: string }) {
   const { from, to, Icon } = LOOK[community.category];
   if (community.cover) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={mediaUrl("communities", community.cover)} alt="" loading="lazy" decoding="async" className={`w-full bg-sunken object-cover ${className}`} />;
+    return <img src={mediaUrl(bucket, community.cover)} alt="" loading="lazy" decoding="async" className={`w-full bg-sunken object-cover ${className}`} />;
   }
   return (
     <div aria-hidden="true" className={`relative overflow-hidden ${className}`} style={{ background: `linear-gradient(115deg, ${from}, ${to})` }}>

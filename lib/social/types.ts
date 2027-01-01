@@ -6,7 +6,7 @@ export type InterestKind = "hobby" | "sport" | "game" | "music" | "travel" | "ot
 export type ItemKind = "education" | "course" | "certification" | "experience" | "project";
 export type Category =
   | "sport" | "games" | "food" | "travel" | "outdoors" | "pets" | "arts" | "reading" | "technology" | "career" | "volunteering" | "other";
-export type ReportTarget = "post" | "comment" | "community" | "profile";
+export type ReportTarget = "post" | "comment" | "community" | "profile" | "event";
 
 export type Person = { id: string; name: string; avatar: string | null; company: string; department: string | null; job_title: string | null };
 export type Interest = { kind: InterestKind; name: string };
@@ -47,6 +47,19 @@ export type Community = {
 export type CommunityDetail = Community & {
   rules: string | null; created_at: string; readable: boolean; people: (Person & { role: "admin" | "member" })[];
 };
+export type Attendance = "going" | "maybe" | "declined" | "waitlist";
+export type EventItem = {
+  id: string; title: string; category: Category; official: boolean; starts_at: string; ends_at: string; timezone: string; location: string; cover: string | null;
+  /** "done" é o agendado cujo horário já terminou. */
+  status: "draft" | "scheduled" | "cancelled" | "done"; started: boolean; capacity: number | null; audience: Audience; company: string;
+  community: { id: string; name: string; members_only: boolean } | null; going: number; maybe: number; waitlist: number;
+  mine: Attendance | null; promoted: boolean; changed: boolean; faces: { id: string; name: string; avatar: string | null }[];
+};
+export type EventDetail = EventItem & {
+  description: string; rules: string | null; cancel_reason: string | null; organizer: Person | null; organizing: boolean;
+  can_edit: boolean; can_cancel: boolean; can_answer: boolean; position: number; people: (Person & { status: Attendance })[];
+};
+export type EventPage = { events: EventItem[]; next: Cursor };
 export type Report = {
   id: string; target_type: ReportTarget; target_id: string; reason: string; details: string | null; evidence: string; status: string;
   created_at: string; decided_at: string | null; justification: string | null; owner: string; reporter: string; media: string[];
