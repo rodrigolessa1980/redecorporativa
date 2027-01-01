@@ -38,6 +38,16 @@ export const approval = z.object({
 });
 export const assignment = z.object({ user: z.uuid("Escolha a pessoa."), role: z.uuid("Escolha o papel."), company: optionalId });
 export const role = z.object({ id: optionalId, name: text(2, 60, "Nome"), description: optional(240, "Descrição") });
+const clientDomain = text(3, 253, "Domínio").toLowerCase().transform((v) => v.replace(/^@/, ""));
+export const client = z.object({
+  name: text(2, 120, "Nome do cliente"), company: z.union([z.literal(""), text(2, 120, "Primeira empresa")]).default(""),
+  domain: clientDomain, admin_name: text(2, 160, "Nome do administrador"), admin_email: email,
+});
+export const firstAccess = client.pick({ domain: true, admin_name: true, admin_email: true }).extend({ id: z.uuid() });
+export const clientName = z.object({ id: z.uuid(), name: text(2, 120, "Nome") });
+export const clientStatus = z.object({ id: z.uuid(), status, reason });
+export const owner = z.object({ email, name: text(2, 160, "Nome"), status });
+export const standardTerms = z.object({ kind: z.enum(["terms_of_use", "privacy_policy"]), body: text(20, 60000, "Texto") });
 export const terms = z.object({
   kind: z.enum(["terms_of_use", "privacy_policy"]), title: text(3, 160, "Título"), body: text(20, 60000, "Texto"),
 });

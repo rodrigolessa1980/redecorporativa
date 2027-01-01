@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Auditoria" };
 
 const ACTIONS: Record<string, string> = {
   "organization.created": "Organização criada", "organization.updated": "Organização alterada",
+  "organization.suspended": "Organização suspensa", "organization.reactivated": "Organização reativada", "organization.first_access": "Primeiro administrador corrigido",
   "company.created": "Empresa criada", "company.updated": "Empresa alterada", "branch.created": "Filial criada", "branch.updated": "Filial alterada",
   "department.created": "Departamento criado", "department.updated": "Departamento alterado", "domain.configured": "Domínio configurado",
   "roster.created": "Colaborador adicionado à lista", "roster.updated": "Colaborador alterado na lista", "roster.active": "Vínculo reativado", "roster.inactive": "Vínculo inativado",
