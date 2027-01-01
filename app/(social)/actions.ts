@@ -4,23 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/ui/form";
 import { requireMember } from "@/lib/auth/session";
-import { rpcMessage } from "@/lib/errors";
+import { call, filled, type Result, text, toState } from "@/lib/social/call";
 import { feedPage } from "@/lib/social/data";
 import { dropImages, filesFrom, ImageError, storeImages } from "@/lib/social/images";
 import type { Attendance, Audience, Comment, Cursor, FeedPage, FeedQuery, Media, Post, Reaction } from "@/lib/social/types";
-import { createClient } from "@/lib/supabase/server";
-
-export type Result<T = true> = { data: T; error?: undefined } | { error: string; data?: undefined };
-
-async function call<T = true>(name: string, args: Record<string, unknown>): Promise<Result<T>> {
-  await requireMember();
-  const db = await createClient();
-  const { data, error } = await db.rpc(name, args);
-  return error ? { error: rpcMessage(error) } : { data: (data ?? true) as T };
-}
-const text = (data: FormData, name: string) => String(data.get(name) ?? "");
-const filled = (data: FormData, name: string) => data.getAll(name).map((v) => String(v).trim()).filter(Boolean);
-const toState = (r: Result<unknown>, ok: string): FormState => (r.error ? { error: r.error } : { ok });
 
 // Publicações ------------------------------------------------------------------
 

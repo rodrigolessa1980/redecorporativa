@@ -10,7 +10,7 @@ export type Access = { state: AccessState; email?: string; profile_completed?: b
 
 export type PermissionKey =
   | "org.manage" | "structure.manage" | "domains.manage" | "members.read" | "members.manage"
-  | "roles.assign" | "roles.manage" | "terms.manage" | "metrics.read" | "audit.read" | "content.moderate" | "events.manage";
+  | "roles.assign" | "roles.manage" | "terms.manage" | "metrics.read" | "audit.read" | "content.moderate" | "events.manage" | "knowledge.curate";
 
 export type SessionContext = {
   user_id: string; email: string; organization: string; full_name: string; display_name: string;

@@ -1,6 +1,6 @@
 # Relatório da Fase 2
 
-A segunda parte, eventos, está no fim deste documento.
+A segunda parte, eventos, e a terceira, dúvidas e conhecimento, estão no fim deste documento.
 
 # Primeira parte: pessoas, feed e comunidades
 
@@ -85,3 +85,45 @@ A segunda parte, eventos, está no fim deste documento.
 - Cada resposta confere todos os participantes do evento. Com 500 pessoas leva cerca de 0,1 segundo no ambiente local. Convém medir de novo antes de um evento para milhares.
 - Trocar a capa de um evento oficial cadastrado por outra pessoa deixa o arquivo antigo sem uso. Falta a limpeza periódica.
 - Os fusos disponíveis são os quatro do Brasil.
+
+# Terceira parte: dúvidas, soluções e base de conhecimento
+
+## Entregue
+
+- **Dúvida** com contexto, categoria, assuntos, área relacionada, responsável, público e até 4 anexos.
+- **Sugestão do que já existe** enquanto a pessoa escreve a pergunta.
+- **Aviso em assunto sensível**, como salário, assédio ou saúde: orienta a procurar o canal reservado e pede confirmação antes de publicar.
+- **Respostas** como sugestão de solução ou experiência, com complementos e "Me ajudou".
+- **Solução aceita**, que vira artigo da base no mesmo passo, com autoria e quem ajudou.
+- **Reabertura** com motivo, que sinaliza o artigo para revisão.
+- **Base de conhecimento** com busca, categorias e filtros por empresa, departamento, autor e data.
+- **Curadoria**: artigos próprios, nova versão, data de revisão e arquivamento. Papel "Curador de conhecimento" por empresa ou para todo o grupo.
+- **Denúncia e moderação** de dúvidas, respostas e artigos, com os anexos à vista de quem analisa.
+
+## SQL
+
+`20270105100000_knowledge_types.sql` e `20270105100100_knowledge.sql`, aplicadas do zero em um Supabase local. Dependem das migrations de eventos.
+
+## Critérios de aceitação
+
+| Critério | Situação |
+| --- | --- |
+| AC12 | Atendido: pergunta, resposta, solução aceita e reabertura, com histórico |
+| AC13 | Atendido: a solução aceita vira artigo pesquisável, com autoria e versões |
+| AC05, AC06, AC21, AC23 | Estendidos e testados para dúvidas, respostas, artigos e anexos |
+
+## Limitações conhecidas
+
+- Não há verificação de vírus nos anexos. O servidor confere o tipo real e recusa macros, mas quem usar a API diretamente com a própria sessão escapa da conferência do conteúdo e só encontra a lista de tipos permitidos.
+- Anexos não podem ser trocados depois de publicados.
+- Sem notificações, a pessoa responsável descobre a dúvida na aba "Comigo", e quem perguntou vê a resposta ao abrir a dúvida.
+- O sistema indica o canal reservado da empresa, mas ainda não tem um.
+- Um artigo pede nova revisão em um ano, prazo que a curadoria pode mudar. O vencimento aparece na tela, sem aviso ativo.
+
+## Testes executados em 1º de janeiro de 2027
+
+| Conjunto | Resultado |
+| --- | --- |
+| Segurança e unidade, todas as fases | 143 de 143 |
+| Navegador, todas as fases, com `axe` em claro 1280 px e escuro 390 px | 33 de 33 |
+| Lint, tipos e build | Sem erros |

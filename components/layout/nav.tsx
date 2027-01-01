@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Bookmark, Building2, CalendarDays, FileText, Flag, Gauge, Globe2, History, House, Landmark, LayoutGrid, LogOut, Lock, MapPin, Menu, Network, Plus, Settings2, ShieldCheck,
+  Bookmark, BookOpen, Building2, CalendarDays, FileText, Flag, Gauge, Globe2, History, House, Landmark, LayoutGrid, LogOut, Lock, MapPin, Menu, MessageCircleQuestionMark, Network, Plus, Settings2, ShieldCheck,
   UserCheck, UserRound, Users, UsersRound, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +18,8 @@ const main = (me: string): Item[] => [
   { href: "/pessoas", label: "Encontrar pessoas", Icon: Users },
   { href: "/comunidades", label: "Comunidades", Icon: UsersRound },
   { href: "/eventos", label: "Eventos", Icon: CalendarDays },
+  { href: "/duvidas", label: "Dúvidas", Icon: MessageCircleQuestionMark },
+  { href: "/conhecimento", label: "Conhecimento", Icon: BookOpen },
   { href: "/salvos", label: "Salvos", Icon: Bookmark },
 ];
 const SETTINGS: Item[] = [

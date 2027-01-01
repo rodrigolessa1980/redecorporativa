@@ -6,7 +6,7 @@ export type InterestKind = "hobby" | "sport" | "game" | "music" | "travel" | "ot
 export type ItemKind = "education" | "course" | "certification" | "experience" | "project";
 export type Category =
   | "sport" | "games" | "food" | "travel" | "outdoors" | "pets" | "arts" | "reading" | "technology" | "career" | "volunteering" | "other";
-export type ReportTarget = "post" | "comment" | "community" | "profile" | "event";
+export type ReportTarget = "post" | "comment" | "community" | "profile" | "event" | "question" | "answer" | "article";
 
 export type Person = { id: string; name: string; avatar: string | null; company: string; department: string | null; job_title: string | null };
 export type Interest = { kind: InterestKind; name: string };
@@ -63,4 +63,5 @@ export type EventPage = { events: EventItem[]; next: Cursor };
 export type Report = {
   id: string; target_type: ReportTarget; target_id: string; reason: string; details: string | null; evidence: string; status: string;
   created_at: string; decided_at: string | null; justification: string | null; owner: string; reporter: string; media: string[];
+  files: { id: string; name: string; mime: string }[];
 };

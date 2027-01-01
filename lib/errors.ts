@@ -25,6 +25,13 @@ const MESSAGES: Record<string, string> = {
   EVENT_PAST: "Escolha uma data e um horário que ainda não passaram.",
   AUDIENCE_LOCKED: "Já há respostas ou comentários. Para não expor nem excluir ninguém, o público do evento não muda mais.",
   CAPACITY_BELOW: "Já há mais pessoas confirmadas do que esse limite.",
+  QUESTION_AUDIENCE: "Já há respostas de colegas. Para não expor o que escreveram, o público da dúvida não muda mais.",
+  QUESTION_ANSWERED: "Colegas já contribuíram com esta dúvida. Arquive em vez de excluir.",
+  ASSIGNEE_OUTSIDE: "Essa pessoa não faz parte do público da dúvida. Escolha outra ou ajuste quem pode ver.",
+  ANSWER_LOCKED: "Esta resposta foi aceita como solução. Para mudar, é preciso reabrir a dúvida.",
+  ARTICLE_REMOVED: "A moderação retirou o artigo feito com esta resposta. Ele não pode voltar à base.",
+  SOURCE_OPEN: "A dúvida de origem está aberta. Aceite uma solução nela para o artigo voltar a valer.",
+  REVIEW_PAST: "A próxima revisão precisa ser em uma data futura.",
   BRANCH_NOT_FOUND: "a filial não existe nessa empresa",
   DEPARTMENT_NOT_FOUND: "o departamento não existe nessa empresa ou filial",
 };

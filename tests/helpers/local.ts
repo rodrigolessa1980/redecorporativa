@@ -33,6 +33,8 @@ export async function resetData() {
     delete from auth.refresh_tokens; delete from auth.mfa_challenges; delete from auth.mfa_amr_claims;
     delete from auth.one_time_tokens;
     delete from private.initial_grants; delete from private.action_log; delete from storage.objects;
+    delete from public.workflow_history; delete from public.article_versions; delete from public.knowledge_articles; delete from public.question_files;
+    delete from public.question_revisions; delete from public.answer_supports; delete from public.answers; delete from public.questions;
     delete from public.event_participants; delete from public.events;
     delete from public.reports; delete from public.saved_posts; delete from public.comment_reactions; delete from public.reactions;
     delete from public.comments; delete from public.post_media; delete from public.post_revisions; delete from public.posts;
