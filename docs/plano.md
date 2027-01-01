@@ -5,7 +5,7 @@
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
 | 1. Fundação segura | Estrutura organizacional, autenticação, vínculo, papéis, RLS, termos, desligamento | Em revisão |
-| 2. MVP dos quatro pilares | Perfil, diretório, habilidades, comunidades, feed, eventos simples, dúvidas, base de conhecimento, conquistas, RH básico, notificações, moderação, PWA, Conexões Sociais | Em andamento: passos 1 e 2 prontos, comunidades prontas |
+| 2. MVP dos quatro pilares | Perfil, diretório, habilidades, comunidades, feed, eventos simples, dúvidas, base de conhecimento, conquistas, RH básico, notificações, moderação, PWA, Conexões Sociais | Em andamento: passos 1, 2 e 3 prontos |
 | 3. Piloto de 90 dias | Grupo voluntário, medição e decisão de continuar | Só após homologar a Fase 2 |
 | 4. Expansão | Galeria completa, ideias e eventos avançados, enquetes, treinamentos | Backlog |
 | 5. Comunicação | Chat, push, e-mail, integrações adicionais | Backlog |
@@ -50,9 +50,17 @@ As demais rotas da seção 39 entram com os respectivos módulos.
 | Moderação | `/admin/denuncias` |
 | Arquivos | `/midia/:bucket/...`, com a sessão de quem pede |
 
+## Rotas da Fase 2, eventos
+
+| Área | Rotas |
+| --- | --- |
+| Agenda | `/eventos` (próximos, calendário, meus e histórico), `/eventos/:id` |
+| Organização | `/eventos/novo`, `/eventos/:id/editar` |
+| Arquivo para o celular | `/eventos/:id/agenda.ics`, com a sessão de quem pede |
+
 ## Componentes
 
-- `components/feed`, `components/profile`, `components/communities`: módulos da Fase 2.
+- `components/feed`, `components/profile`, `components/communities`, `components/events`: módulos da Fase 2.
 - `lib/social`: tipos, rótulos, leitura e tratamento de fotos.
 - `components/brand`: marca e ilustração.
 - `components/ui`: botão, campo, formulário, janela, lista, avisos e tema.

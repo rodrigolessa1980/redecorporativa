@@ -94,6 +94,26 @@ erDiagram
 - **Fotos.** O servidor decodifica e regrava em WebP, sem metadados. Os buckets são privados, e `/midia` entrega o arquivo com a sessão de quem pede. O navegador guarda a foto por até 5 minutos.
 - **Reações** mostram totais por publicação. Quem reagiu não é exposto e não há ranking.
 
+## Eventos
+
+```mermaid
+erDiagram
+  users ||--o{ events : organiza
+  communities |o--o{ events : reune
+  events ||--o{ event_participants : recebe
+  users ||--o{ event_participants : responde
+  events |o--o{ comments : recebe
+```
+
+- **Vagas.** Só `private.settle_event` ocupa vaga, e sempre com a linha do evento travada. Respostas ao mesmo evento acontecem uma de cada vez. Quem confirma entra no fim da fila e é chamado na mesma transação se houver lugar, então ninguém passa na frente.
+- **A vaga volta sozinha** quando a pessoa desiste, é suspensa ou desligada, muda de setor, sai da comunidade, é bloqueada ou deixa de ser conexão de quem organiza. Se quem organiza um evento pessoal for suspenso, o evento some e volta com as respostas preservadas.
+- **Uma regra de leitura.** `private.can_open_event` decide para agenda, página, comentários, tabela e capa.
+- **Recusas são invisíveis.** Nem quem organiza sabe quem disse não. "Talvez" e a fila aparecem só para quem organiza.
+- **Evento oficial** pertence à empresa: exige `events.manage` e segunda etapa, fica na auditoria, pode ser alterado por outra pessoa com a permissão e não some com bloqueio nem com a saída de quem o cadastrou.
+- **Público travado** depois da primeira resposta ou comentário de outra pessoa.
+- **Horário do local.** Data e horas são guardadas com o fuso do evento e mostradas assim para todos. "Concluído" é calculado, não gravado.
+- **Comentários** usam a mesma tabela das publicações, com exatamente um alvo por comentário.
+
 ## Matriz de permissões
 
 Cada papel pode valer para toda a organização ou para uma empresa.
@@ -106,6 +126,7 @@ Cada papel pode valer para toda a organização ou para uma empresa.
 | `org.manage`, `structure.manage`, `domains.manage` | | | | ● |
 | `roles.assign`, `roles.manage` | | | | ● |
 | `terms.manage`, `audit.read` | | | | ● |
+| `events.manage` eventos oficiais | | ● | | ● |
 | `content.moderate` analisar denúncias | | | ● | ● |
 
 Quem modera alcança só o escopo do papel, não vê casos em que é parte e precisa da segunda etapa para decidir. Criar uma nova organização não é permissão de ninguém na aplicação: é tarefa de quem opera o banco.
@@ -118,6 +139,7 @@ Quem modera alcança só o escopo do papel, não vê casos em que é parte e pre
 | Pessoas | `get_profile`, `my_profile`, `search_people`, `suggestions`, `tag_suggestions`, `save_my_professional`, `save_my_personal`, `save_my_privacy`, `set_my_avatar`, `follow_user`, `block_user`, `my_blocks` |
 | Publicações | `feed`, `get_post`, `create_post`, `edit_post`, `set_post_status`, `react`, `save_post`, `post_comments`, `add_comment`, `delete_comment`, `like_comment`, `report_content` |
 | Comunidades | `list_communities`, `get_community`, `save_community`, `set_community_cover`, `join_community`, `leave_community`, `set_community_role`, `archive_community` |
+| Eventos | `list_events`, `get_event`, `save_event`, `rsvp_event`, `cancel_event`, `delete_event_draft`, `event_comments`, `add_event_comment` |
 | Moderação | `moderation_queue`, `decide_report` |
 | Administração | `admin_save_organization`, `admin_save_company`, `admin_save_branch`, `admin_save_department`, `configure_domain`, `admin_save_roster`, `admin_import_roster`, `admin_set_roster_status`, `admin_set_membership`, `admin_approve_membership`, `assign_role`, `revoke_role`, `save_role`, `publish_terms`, `admin_metrics` |
 | Só no banco | `private.bootstrap_organization` |

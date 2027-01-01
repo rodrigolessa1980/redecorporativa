@@ -40,7 +40,7 @@ export function EventCard({ e }: { e: EventItem }) {
 export function NextEvent({ e }: { e: EventItem }) {
   return (
     <article className="card group relative mb-9 grid overflow-hidden md:grid-cols-[1.25fr_1fr]">
-      <Cover community={e} bucket="events" className="h-48 md:h-full md:min-h-80" />
+      <Cover community={e} bucket="events" large className="h-48 md:h-full md:min-h-80" />
       <div className="flex flex-col items-start p-6 sm:p-8">
         <div className="mb-5 flex w-full items-start justify-between gap-3"><DateTile e={e} size="lg" /><MyStatus e={e} /></div>
         <Kicker e={e} />

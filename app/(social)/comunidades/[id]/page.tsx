@@ -49,12 +49,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 empty={{ title: "A conversa começa com alguém", text: c.role ? "Apresente-se ou proponha um assunto." : "Participe para publicar aqui." }} />
             : <Empty title="A conversa é de quem participa">Entre na comunidade para ler e publicar. Você pode sair quando quiser.</Empty>}
         </section>
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 gap-5">
           {agenda && (agenda.events.length > 0 || c.role) && (
             <section className="card p-5" aria-labelledby="encontros">
               <h2 id="encontros" className="text-lg font-bold">Próximos encontros</h2>
               {agenda.events.length > 0
-                ? <ul className="mt-3 grid gap-1">{agenda.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
+                ? <ul className="mt-3 grid grid-cols-1 gap-1">{agenda.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
                 : <p className="mt-1.5 text-sm text-soft">Nada marcado ainda. Que tal propor uma data?</p>}
               {c.role && <Link href={`/eventos/novo?comunidade=${id}`} className={`${buttonClass("quiet", "sm")} mt-4`}><CalendarPlus className="size-4 text-accent" aria-hidden="true" />Marcar encontro</Link>}
             </section>

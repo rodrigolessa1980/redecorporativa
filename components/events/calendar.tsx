@@ -17,7 +17,7 @@ export function Calendar({ month, day, events, category }: { month: string; day?
   const now = today(), list = day ? byDay.get(day) ?? [] : events;
   const arrow = `${buttonClass("quiet", "sm")} !min-h-11 !w-11 !px-0`;
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <section className="card overflow-hidden" aria-labelledby="mes">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <h2 id="mes" className="text-2xl font-bold">{monthName(month)}</h2>
@@ -33,8 +33,10 @@ export function Calendar({ month, day, events, category }: { month: string; day?
             {monthGrid(month).map((week) => (
               <tr key={week[0]} className="divide-x divide-line border-b border-line last:border-b-0">
                 {week.map((d) => {
-                  const mine = d.slice(0, 7) === month ? byDay.get(d) ?? [] : [], number = Number(d.slice(8));
-                  const mark = `grid size-9 place-items-center rounded-full text-sm md:size-8 ${d === now ? "bg-action font-bold text-on-action" : mine.length ? "font-bold" : d.slice(0, 7) === month ? "text-soft" : "text-soft/50"}`;
+                  // Dias dos meses vizinhos ficam em branco: o calendário mostra um mês de cada vez.
+                  if (d.slice(0, 7) !== month) return <td key={d} className="h-14 md:h-28" />;
+                  const mine = byDay.get(d) ?? [], number = Number(d.slice(8));
+                  const mark = `grid size-9 place-items-center rounded-full text-sm md:size-8 ${d === now ? "bg-action font-bold text-on-action" : mine.length ? "font-bold" : "text-soft"}`;
                   return (
                     <td key={d} className={`h-14 p-1 align-top md:h-28 md:p-1.5 ${d === day ? "bg-tint" : ""}`}>
                       {mine.length
@@ -42,7 +44,7 @@ export function Calendar({ month, day, events, category }: { month: string; day?
                             <span className={mark}>{number}</span>
                             <span className="flex h-2 gap-0.5 md:hidden" aria-hidden="true">{mine.slice(0, MAX).map((e) => <span key={e.id} className="size-1.5 rounded-full bg-accent" />)}</span>
                           </Link>
-                        : <span className="grid justify-items-center md:justify-items-start"><span className={mark} aria-hidden={d.slice(0, 7) !== month}>{number}</span></span>}
+                        : <span className="grid justify-items-center md:justify-items-start"><span className={mark}>{number}</span></span>}
                       <ul className="mt-1 grid gap-1 max-md:hidden">
                         {mine.slice(0, MAX).map((e) => (
                           <li key={e.id}>
@@ -69,7 +71,7 @@ export function Calendar({ month, day, events, category }: { month: string; day?
               <h2 id="lista" className="text-lg font-bold first-letter:uppercase">{day ? dayName(day) : "Eventos do mês"}</h2>
               {day && <Link href={url(month)} scroll={false} className="text-sm font-semibold text-accent hover:underline">Ver o mês todo</Link>}
             </div>
-            {list.length ? <ul className="mt-3 grid gap-1">{list.map((e) => <EventRow key={e.id} e={e} />)}</ul> : <p className="mt-2 text-soft">Nada marcado neste dia.</p>}
+            {list.length ? <ul className="mt-3 grid grid-cols-1 gap-1">{list.map((e) => <EventRow key={e.id} e={e} />)}</ul> : <p className="mt-2 text-soft">Nada marcado neste dia.</p>}
           </section>
         )}
     </div>

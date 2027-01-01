@@ -44,7 +44,7 @@ export async function Home({ path, space, children }: { path: (typeof TABS)[numb
           </nav>
         </Feed>
       </div>
-      <aside aria-label="Sugestões" className="grid content-start gap-5">
+      <aside aria-label="Sugestões" className="grid grid-cols-1 content-start gap-5">
         {admin && session.aal === "aal1" && (
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-bold"><ShieldCheck className="size-5 text-accent" aria-hidden="true" />Segunda etapa</h2>
@@ -58,7 +58,7 @@ export async function Home({ path, space, children }: { path: (typeof TABS)[numb
               <h2 id="agenda" className="text-lg font-bold">Próximos eventos</h2>
               <Link href="/eventos" className="text-sm font-semibold text-accent hover:underline">Ver agenda</Link>
             </div>
-            <ul className="mt-3 grid gap-1">{agenda.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
+            <ul className="mt-3 grid grid-cols-1 gap-1">{agenda.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
           </section>
         )}
         <section className="card p-5" aria-labelledby="afins">

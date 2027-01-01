@@ -34,15 +34,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <section className="card overflow-hidden">
-        <Cover community={e} bucket="events" className="h-44 sm:h-72" />
+        <Cover community={e} bucket="events" large className="h-44 sm:h-72" />
         <div className="flex flex-wrap gap-x-6 gap-y-4 p-5 pt-0 sm:flex-nowrap sm:p-8 sm:pt-0">
           <div className="relative -mt-10 w-full sm:w-auto"><DateTile e={e} size="lg" /></div>
           <div className="min-w-0 flex-1 sm:pt-5">
             <p className="flex flex-wrap items-center gap-2 text-soft">
               {e.status === "cancelled" && <Badge tone="red">Cancelado</Badge>}{e.status === "draft" && <Badge tone="amber">Rascunho: só você vê</Badge>}{e.status === "done" && <Badge>Concluído</Badge>}
               {e.official && <Badge tone="good"><BadgeCheck className="mr-1 size-4" aria-hidden="true" />Oficial</Badge>}
-              {labelOf(CATEGORIES, e.category)}
-              {e.community && <>em <Link href={`/comunidades/${e.community.id}`} className="font-semibold text-ink hover:underline">{e.community.name}</Link></>}
+              <span>{labelOf(CATEGORIES, e.category)}{e.community && <> em <Link href={`/comunidades/${e.community.id}`} className="font-semibold text-ink hover:underline">{e.community.name}</Link></>}</span>
             </p>
             <h1 className="mt-1 text-3xl font-bold break-words sm:text-4xl">{e.title}</h1>
             <p className="mt-2 text-soft">{e.official ? <>Por <span className="font-semibold text-ink">{e.company}</span></> : e.organizer
