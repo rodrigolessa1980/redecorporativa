@@ -21,6 +21,10 @@ const MESSAGES: Record<string, string> = {
   TOO_MANY: "Foram muitas ações em pouco tempo. Espere um pouco e tente de novo.",
   LAST_COMMUNITY_ADMIN: "A comunidade ficaria sem responsável. Indique outra pessoa ou arquive a comunidade antes.",
   AUDIENCE_WIDENED: "Já há publicações feitas só para os participantes. Para não expor ninguém, o conteúdo continua fechado.",
+  EVENT_CLOSED: "Este evento já começou, terminou ou foi cancelado.",
+  EVENT_PAST: "Escolha uma data e um horário que ainda não passaram.",
+  AUDIENCE_LOCKED: "Já há respostas ou comentários. Para não expor nem excluir ninguém, o público do evento não muda mais.",
+  CAPACITY_BELOW: "Já há mais pessoas confirmadas do que esse limite.",
   BRANCH_NOT_FOUND: "a filial não existe nessa empresa",
   DEPARTMENT_NOT_FOUND: "o departamento não existe nessa empresa ou filial",
 };

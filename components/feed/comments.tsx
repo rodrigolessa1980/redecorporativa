@@ -3,7 +3,7 @@
 import { Heart, LoaderCircle, SendHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { addComment, deleteComment, likeComment, loadComments } from "@/app/(social)/actions";
+import { addComment, addEventComment, deleteComment, likeComment, loadComments, loadEventComments } from "@/app/(social)/actions";
 import { Notice } from "@/components/ui/form";
 import { Avatar } from "@/components/ui/page";
 import { since } from "@/lib/social/labels";
@@ -11,7 +11,10 @@ import type { Comment } from "@/lib/social/types";
 import type { Me } from "./composer";
 import { ReportModal } from "./report-form";
 
-export function Comments({ post, me, canReply, onCount }: { post: string; me: Me; canReply: boolean; onCount: (n: number) => void }) {
+/** A mesma conversa serve a publicações e a eventos. */
+export function Comments({ on = "post", post, me, canReply, onCount }: {
+  on?: "post" | "event"; post: string; me: Me; canReply: boolean; onCount?: (n: number) => void;
+}) {
   const [list, setList] = useState<Comment[]>();
   const [error, setError] = useState<string>();
   const [replyTo, setReplyTo] = useState<Comment>();
@@ -20,14 +23,14 @@ export function Comments({ post, me, canReply, onCount }: { post: string; me: Me
   useEffect(() => { count.current = onCount; });
   useEffect(() => {
     let alive = true;
-    loadComments(post).then((r) => {
+    (on === "event" ? loadEventComments : loadComments)(post).then((r) => {
       if (!alive) return;
-      if (r.error !== undefined) setError(r.error); else { setList(r.data); count.current(r.data.length); }
+      if (r.error !== undefined) setError(r.error); else { setList(r.data); count.current?.(r.data.length); }
     }, () => alive && setError("Não conseguimos carregar os comentários."));
     return () => { alive = false; };
-  }, [post]);
+  }, [on, post]);
 
-  const update = (next: Comment[]) => { setList(next); onCount(next.length); };
+  const update = (next: Comment[]) => { setList(next); onCount?.(next.length); };
   async function like(c: Comment) {
     const flip = (x: Comment) => (x.id === c.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x);
     setList((old) => old?.map(flip));
@@ -82,7 +85,7 @@ export function Comments({ post, me, canReply, onCount }: { post: string; me: Me
       {canReply && list && (
         <CommentForm key={replyTo?.id ?? "new"} me={me} replyTo={replyTo} onCancel={() => setReplyTo(undefined)}
           send={async (body) => {
-            const r = await addComment(post, replyTo?.id ?? null, body).catch(() => ({ error: "Sem conexão. Seu texto continua aqui: tente de novo." }) as const);
+            const r = await (on === "event" ? addEventComment : addComment)(post, replyTo?.id ?? null, body).catch(() => ({ error: "Sem conexão. Seu texto continua aqui: tente de novo." }) as const);
             if (r.error !== undefined) return r.error;
             update([...list, r.data]); setReplyTo(undefined); setError(undefined);
           }} />

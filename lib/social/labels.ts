@@ -65,4 +65,4 @@ export function tenure(hired: string, now = new Date()): string {
   const n = months < 12 ? months : Math.floor(months / 12);
   return `${n} ${months < 12 ? (n === 1 ? "mês" : "meses") : n === 1 ? "ano" : "anos"} de casa`;
 }
-export const mediaUrl = (bucket: "avatars" | "posts" | "communities", path: string) => `/midia/${bucket}/${path}`;
+export const mediaUrl = (bucket: "avatars" | "posts" | "communities" | "events", path: string) => `/midia/${bucket}/${path}`;

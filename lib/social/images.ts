@@ -3,10 +3,11 @@ import sharp from "sharp";
 import { createClient } from "@/lib/supabase/server";
 import type { Media } from "./types";
 
-export type Bucket = "avatars" | "posts" | "communities";
+export type Bucket = "avatars" | "posts" | "communities" | "events";
 const SIZES: Record<Bucket, { width: number; height: number; fit: "cover" | "inside" }> = {
   avatars: { width: 400, height: 400, fit: "cover" },
   communities: { width: 1600, height: 560, fit: "cover" },
+  events: { width: 1600, height: 800, fit: "cover" },
   posts: { width: 1600, height: 1600, fit: "inside" },
 };
 const FORMATS = ["jpeg", "png", "webp", "avif", "heif", "gif"];

@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 
-const BUCKETS = ["avatars", "posts", "communities"];
+const BUCKETS = ["avatars", "posts", "communities", "events"];
 
 /** Entrega a foto com a sessão de quem pede: o banco decide a cada arquivo, sem link que funcione fora dela. */
 export async function GET(_: Request, { params }: { params: Promise<{ bucket: string; path: string[] }> }) {

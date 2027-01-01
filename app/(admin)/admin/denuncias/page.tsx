@@ -11,9 +11,10 @@ import type { Report } from "@/lib/social/types";
 import { formatDate } from "@/lib/structure";
 
 export const metadata: Metadata = { title: "Denúncias" };
-const TARGET = { post: "Publicação", comment: "Comentário", community: "Comunidade", profile: "Perfil" };
+const TARGET = { post: "Publicação", comment: "Comentário", community: "Comunidade", profile: "Perfil", event: "Evento" };
 const REMOVE = {
   post: "A publicação deixa de aparecer para todos, inclusive para quem publicou.", comment: "O comentário deixa de aparecer para todos, com as respostas.",
+  event: "O evento deixa de aparecer para todos, com as respostas e os comentários.",
   community: "A comunidade é arquivada e deixa de aparecer.", profile: "Saem a foto, o apelido, a biografia e os assuntos de ajuda. O nome e os dados do RH ficam.",
 };
 
@@ -43,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               {r.media.length > 0 && (
                 <ul className="flex flex-wrap gap-2" aria-label="Fotos">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {r.media.map((m, i) => <li key={m}><img src={mediaUrl("posts", m)} alt={`Foto ${i + 1} da publicação denunciada`} className="size-28 rounded-xl object-cover" /></li>)}
+                  {r.media.map((m, i) => <li key={m}><img src={mediaUrl(r.target_type === "event" ? "events" : "posts", m)} alt={`Foto ${i + 1} do conteúdo denunciado`} className="size-28 rounded-xl object-cover" /></li>)}
                 </ul>
               )}
               {r.details && <p><span className="font-semibold">Detalhes:</span> {r.details}</p>}

@@ -3,7 +3,7 @@
 Plataforma de integração humana e inteligência coletiva, exclusiva para colaboradores.
 Conectar pessoas. Compartilhar conhecimento. Valorizar conquistas.
 
-**Estado atual: Fase 2, primeira parte.** Sobre a fundação segura da Fase 1, já funcionam perfil, privacidade, diretório de pessoas, feed pessoal e profissional, comunidades, bloqueio, denúncia e moderação. Eventos, dúvidas, base de conhecimento, conquistas, RH, notificações e redes sociais ainda não existem e por isso não aparecem na interface.
+**Estado atual: Fase 2, em andamento.** Sobre a fundação segura da Fase 1, já funcionam perfil, privacidade, diretório de pessoas, feed pessoal e profissional, comunidades, eventos, bloqueio, denúncia e moderação. Dúvidas, base de conhecimento, conquistas, RH, notificações e redes sociais ainda não existem e por isso não aparecem na interface.
 
 | Documento | Conteúdo |
 | --- | --- |
@@ -11,7 +11,7 @@ Conectar pessoas. Compartilhar conhecimento. Valorizar conquistas.
 | [Arquitetura](docs/arquitetura.md) | Modelo relacional, segurança, matriz de permissões e RPCs |
 | [Operação](docs/operacao.md) | Publicação, primeiro administrador, desligamento, backup e homologação |
 | [Relatório da Fase 1](docs/fase-1.md) | O que foi entregue, o que foi testado e as limitações |
-| [Relatório da Fase 2](docs/fase-2.md) | Primeira parte: pessoas, feed e comunidades |
+| [Relatório da Fase 2](docs/fase-2.md) | Pessoas, feed e comunidades; eventos |
 
 ## Rodar no seu computador
 
